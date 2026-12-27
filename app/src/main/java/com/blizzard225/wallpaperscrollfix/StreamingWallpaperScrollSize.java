@@ -1,5 +1,6 @@
 package com.blizzard225.wallpaperscrollfix;
 
+import android.app.WallpaperManager;
 import android.content.Context;
 import android.service.wallpaper.WallpaperService;
 import android.util.Log;
@@ -96,7 +97,8 @@ final class StreamingWallpaperScrollSize {
 
     private static boolean isActiveSharedEngine(WallpaperService.Engine owner, Object engine,
             Field currentEngine) throws IllegalAccessException {
-        if (owner == null || owner.isPreview() || owner.getWallpaperFlags() != 3
+        if (owner == null || owner.isPreview()
+                || owner.getWallpaperFlags() != (WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK)
                 || currentEngine.get(owner) != engine) {
             return false;
         }

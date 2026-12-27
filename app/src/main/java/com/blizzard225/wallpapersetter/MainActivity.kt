@@ -4,18 +4,26 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
-import android.net.Uri
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.blizzard225.wallpapersetter.WallpaperStagingViewModel.Result
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.DynamicColors
 import io.github.libxposed.service.XposedService
 import java.io.File
+import kotlinx.coroutines.launch
 
 /**
  * 主界面接线层：装配 [ModeWallpaperController]（壁纸来源/裁剪预览/视频模式+分模式写入）、
@@ -41,41 +49,71 @@ class MainActivity : AppCompatActivity() {
     private val ACTION_RESTART_WALLPAPER =
         "com.blizzard225.wallpapersetter.ACTION_RESTART_WALLPAPER"
 
-    private val contentPicker =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            // 相册 picker 一次性回传 uri（无需 takePersistableUriPermission，读完即用）；
-            // 组合选择器按返回内容分流：图片 → 图片分支，视频 → 视频分支
-            if (result.resultCode == RESULT_OK) {
-                result.data?.data?.let { uri ->
-                    val mime = try {
-                        contentResolver.getType(uri) ?: ""
-                    } catch (_: Exception) {
-                        ""
-                    }
-                    if (mime.startsWith("video/")) {
-                        modeController.onVideoPicked(uri)
-                    } else {
-                        WallpaperBitmap.decodeUri(this, uri)?.let { bitmap ->
-                            modeController.onImagePicked(bitmap)
-                        }
-                    }
-                }
+    private val staging by viewModels<WallpaperStagingViewModel>()
+
+    // OpenMultipleDocuments 请求系统文件选择器，统一解析单选 data 和多选 ClipData。
+    private val documents = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
+        staging.importSelection(it)
+    }
+    private val photos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) {
+        staging.importSelection(it)
+    }
+
+    // 不同图库都按单选 data / 多选 ClipData 解析，导入规则与系统选图共用。
+    private val gallery = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uris = ActivityResultContracts.GetMultipleContents().parseResult(result.resultCode, result.data)
+        staging.importSelection(uris, imagesOnly = true)
+    }
+
+    private fun launchPicker(allowVideo: Boolean) {
+        try {
+            documents.launch(if (allowVideo) arrayOf("image/*", "video/*") else arrayOf("image/*"))
+        } catch (_: RuntimeException) {
+            val type = if (allowVideo) ActivityResultContracts.PickVisualMedia.ImageAndVideo
+                else ActivityResultContracts.PickVisualMedia.ImageOnly
+            try {
+                photos.launch(PickVisualMediaRequest(type))
+            } catch (_: RuntimeException) {
+                AppToasts.show(this, "无法打开系统选择器，请检查系统文件管理器是否已启用")
             }
         }
+    }
 
-    /** 选片路由（1.8.1 起）：锁定相册 picker（时间轴/相册/搜索）→ 通用 GET_CONTENT 兜底 */
-    private fun launchPicker(mime: String) {
-        val (intent, route) = GalleryPicker.build(this, mime)
-        android.util.Log.i("WallpaperSetter", "picker route=$route mime=$mime")
-        try {
-            contentPicker.launch(intent)
-        } catch (t: Exception) {
-            android.util.Log.e("WallpaperSetter", "picker launch failed ($route), fallback", t)
-            // 已是通用路由时兜底还是同一个 Intent，重试无意义——只在锁定相册路由失败时降级
-            if (route != GalleryPicker.ROUTE_GENERIC) {
-                try {
-                    contentPicker.launch(GalleryPicker.fallbackIntent(mime))
-                } catch (_: Exception) {
+    private fun showStaging() {
+        if (supportFragmentManager.findFragmentByTag("staging") == null) {
+            WallpaperStagingDialog().show(supportFragmentManager, "staging")
+        }
+    }
+
+    private fun setupStaging() {
+        val pickGallery = findViewById<Button>(R.id.btnGallery)
+        GalleryPickerController(this, pickGallery, gallery::launch).bind()
+        val open = findViewById<Button>(R.id.btnStaging)
+        val progress = findViewById<TextView>(R.id.stagingProgress)
+        open.setOnClickListener { showStaging() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    staging.images.collect { open.text = getString(R.string.staging_count, it.size) }
+                }
+                launch {
+                    staging.progress.collect { message ->
+                        progress.isVisible = message != null
+                        progress.text = message
+                        pickGallery.isEnabled = message == null
+                        open.isEnabled = message == null
+                        modeController.setSelectionEnabled(message == null)
+                    }
+                }
+                launch {
+                    staging.results.collect { result ->
+                        when (result) {
+                            is Result.Image -> modeController.onImagePicked(result.bitmap)
+                            is Result.Video -> modeController.onVideoPicked(result.uri)
+                            is Result.Message -> AppToasts.show(this@MainActivity, result.text)
+                            Result.ShowStaging -> showStaging()
+                        }
+                    }
                 }
             }
         }
@@ -88,9 +126,7 @@ class MainActivity : AppCompatActivity() {
 
         btnRestartWallpaper = findViewById(R.id.btnRestartWallpaper)
 
-        modeController = ModeWallpaperController(this, { shizukuController.activation }) { mime ->
-            launchPicker(mime)
-        }
+        modeController = ModeWallpaperController(this, { shizukuController.activation }, ::launchPicker)
         shizukuController = ShizukuModuleController(this) { onStatusApplied() }
         effectController = EffectCardController(
             this,
@@ -107,6 +143,7 @@ class MainActivity : AppCompatActivity() {
         hostConfig.setup()
         effectController.setup()
         modeController.setup()
+        setupStaging()
 
         btnRestartWallpaper.setOnClickListener { restartWallpaper() }
         // 默认禁用：激活状态未返回前不可点（状态落定后由 updateRestartButton 给出真实可用态）
@@ -171,6 +208,10 @@ class MainActivity : AppCompatActivity() {
     // ===================== 应用入口分流（图片/视频 × 模块/免Root） =====================
 
     private fun applyRequested(forLock: Boolean) {
+        if (staging.progress.value != null) {
+            AppToasts.show(this, "正在处理图片，请稍候")
+            return
+        }
         if (modeController.isImageApplyPending()) {
             AppToasts.show(this, "正在写入壁纸，请稍候")
             return

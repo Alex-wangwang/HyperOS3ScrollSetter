@@ -12,6 +12,12 @@
 
 **澎湃OS 3/4 随屏滚动壁纸设置器**通过绕过这些限制，让小米澎湃OS设备重新使用随屏滚动壁纸。
 
+**系统要求**　澎湃 OS 3 或 4，基于 Android 15（API 35）或更高版本。
+
+**[个人 fork 测试版下载](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases)**　此版本基于 [BlizzardAn225 的原项目](https://github.com/BlizzardAn225/HyperOS3ScrollSetter)，由 Alex-wangwang 独立签名发布。
+
+**升级与暂存图片**　同一签名的新版本可以覆盖安装。上游版、本地 Debug 版和本 fork 的 Release 版使用相同包名，签名可能不同。若系统提示签名冲突，请保留已安装的版本，先确认原图仍在或已另行备份。卸载或清除数据会删除全部暂存副本。
+
 ### 功能
 
 - 重新启用澎湃OS 3/4 壁纸的随屏滚动功能
@@ -33,14 +39,25 @@
 
 ### 使用方法
 
+#### 选择壁纸与暂存区
+
+1. 点「选择壁纸」使用系统文件选择器。部分设备会先显示「安全访问」或照片选择器。模块激活时，可从这里单独选择视频，视频不进入暂存区。
+2. **长按中间的图库按钮**选择默认图库。按钮会显示应用名称，轻点即可打开。设置在重启后保留，只对壁纸设置器生效。首次使用时优先选择已安装的 Fossify 图库。默认图库不可用时，点「选择图库」即可重新选择。
+   - 认准 Fossify 的包名 `org.fossify.gallery`。若已安装但列表里没有它，可点弹窗底部的「选用并打开 Fossify」。成功后会设为默认图库，切换到其他图库后仍会保留这个入口。首次尝试失败会保留原选择。
+3. 图库按钮仅支持图片。在 Fossify Gallery 中可点右上角菜单的「临时显示隐藏项目」查看隐藏相册。其他图库可用的相册和多选功能取决于该应用及系统。
+4. 选中的图片会自动复制到应用私有暂存区。选一张直接进入微调，多张会打开暂存区。点缩略图可以继续裁剪，再按原流程设置桌面或锁屏。
+5. 以后可点「暂存区」再次使用。相同内容只保留一份，重启应用后仍可使用。副本会占用本机空间，清除应用数据或卸载会移除全部副本。
+6. 在暂存区点缩略图右上角的 × 并确认可移除一张。要移除全部，点「一键清空」，核对张数后点「清空暂存区」。两种操作都只删除暂存副本，保留原图、当前预览和已设置的壁纸。
+7. 主界面的「清空」只清除当前预览，暂存区中的图片会保留。
+
 #### Shizuku / 免 Root
 
 1. 启动 Shizuku，并授予本应用所需权限；
-2. 从相册选择图片；
+2. 从系统选择器、图库或暂存区选择图片；
 3. 设置壁纸；
 4. 在应用中开启「随屏滚动」。
 
-澎湃OS 4 平板需要在「宿主设备」中选择正确的设备类型和屏幕分辨率。适用设备可以使用 `3200×2136` 预设值。
+澎湃OS 4 平板需要在「宿主设备」中选择正确的设备类型和屏幕分辨率。可选 `3200×2136` 预设，也可按桌面方向输入自定义宽高，重新打开应用时会恢复已保存的数值。
 
 壁纸效果卡片在免Root 下同样显示并可设置效果；三档模式、高级设置、单/双壁纸为模块（Root）功能——模块未激活时档位锁定「默认」、高级设置隐藏、状态固定显示「当前工作在 默认」。
 
@@ -69,7 +86,7 @@
 ### 从源码构建
 
 ```bash
-git clone https://github.com/BlizzardAn225/HyperOS3ScrollSetter.git
+git clone https://github.com/Alex-wangwang/HyperOS3ScrollSetter.git
 cd HyperOS3ScrollSetter
 # 在 Android Studio 中打开并构建
 ```
@@ -95,6 +112,16 @@ HyperOS 3 removed scrolling wallpapers from the official wallpaper-setting UI an
 
 **HyperOS 3/4 Scroll Setter** bypasses these restrictions and allows Xiaomi HyperOS devices to use scrolling wallpapers again.
 
+**Requires HyperOS 3 or 4 based on Android 15 (API 35) or later.**
+
+**[Download this fork’s test builds](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases)**
+
+Alex-wangwang signs and publishes these builds independently of [BlizzardAn225’s original project](https://github.com/BlizzardAn225/HyperOS3ScrollSetter).
+
+**Updates and staged images**
+
+You can install a newer build over an existing one with the same signature. Upstream builds, local debug builds and this fork’s release builds share a package name but may use different signing keys. If Android reports a signature conflict, keep the installed app and check that you still have the original images or a separate backup. Uninstalling or clearing app data deletes all staged copies.
+
 ### Features
 
 - Re-enable scrolling wallpapers on HyperOS 3/4
@@ -116,14 +143,25 @@ HyperOS 3 removed scrolling wallpapers from the official wallpaper-setting UI an
 
 ### Usage
 
+#### Picking and reusing wallpapers
+
+1. Tap **选择壁纸** to use the system file picker. Some devices show a privacy prompt or photo picker first. With the module active, use this button to select a single video. Videos are never staged.
+2. **Long-press the middle gallery button** to choose a default gallery. The button shows the app’s name. Tap it to open that gallery. This preference survives restarts and applies only to Wallpaper Setter. Fossify Gallery is preferred on first use if available. If the default is unavailable, tap **选择图库** to pick another app.
+   - Look for `org.fossify.gallery`. If you have Fossify installed but it is missing from the list, tap **选用并打开 Fossify** (Use and open Fossify) at the bottom of the dialog. Once Fossify opens, the app sets it as your default and remembers the entry even if you later choose another gallery. If the first attempt fails, your previous default stays selected.
+3. The gallery button accepts images only. In Fossify Gallery, use the top-right menu to temporarily show hidden items. Other galleries may differ in which albums they show and whether they support multiple selection.
+4. The app saves private copies. One image opens in the crop editor. Multiple images open **暂存区** (the staging area), where you can tap a thumbnail to edit it.
+5. Reopen **暂存区** to reuse images across app restarts. Identical files share a single copy. Copies use device storage and are removed when you clear app data or uninstall the app.
+6. In the staging area, tap × on a thumbnail and confirm to remove one copy. To remove all copies, tap **一键清空**, check the count and confirm with **清空暂存区**. Both actions keep the originals, the current preview and the applied wallpaper intact.
+7. On the main screen, **清空** clears only the current preview. Staged images remain available.
+
 #### Shizuku / No Root
 
 1. Start Shizuku and grant the app the required permission;
-2. Select an image from the gallery;
+2. Select an image from the system picker, a gallery, or the staging area.
 3. Set the wallpaper;
 4. Enable **Scrolling Wallpaper** in the app.
 
-For HyperOS 4 tablets, configure the correct device type and screen resolution in the **Host Device** section. The `3200×2136` preset can be used where applicable.
+For HyperOS 4 tablets, select the device type and screen resolution under **Host Device**. Use the `3200×2136` preset or enter the width and height in your home screen’s orientation. The app restores your custom values when you reopen it.
 
 The effects card is also displayed in no-root mode and effects can be set; the three-level modes, Advanced settings, and Single/Dual wallpapers are module (Root) features — when the module is inactive, the mode is locked to Default, Advanced settings are hidden, and the state is fixed to "Currently working in Default".
 
@@ -134,7 +172,7 @@ The effects card is also displayed in no-root mode and effects can be set; the t
 3. Set the home-screen and/or lock-screen wallpaper through this app or the original system method;
 4. In the **Wallpaper effects** card, select the effect type and the Default/Enhanced/Force mode (effects apply immediately; after switching modes, tap "Restart Wallpaper");
 5. Dual light/dark wallpapers: choose **Dual wallpaper** in the app's wallpaper card, select images for light and dark modes separately, and set light/dark home + lock-screen wallpapers together in one tap;
-6. Wallpaper anti-darkening is enabled by default since 1.9.0 — no manual setup required.
+6. Wallpaper anti-darkening has been enabled by default since 1.10.0.
 7. To fine-tune the frosted/blur/lens radii: expand **Advanced settings** under Frosted glass, enter values (leave blank to restore defaults), save, then tap **Set home/lock-screen wallpaper effect** again.
    > If the home screen briefly goes black after rebooting, manually stop the **Wallpaper** app once in system Settings.
 
@@ -152,6 +190,7 @@ Other HyperOS 3/4 devices may also work, but actual compatibility depends on the
 ### Building from Source
 
 ```bash
-git clone https://github.com/BlizzardAn225/HyperOS3ScrollSetter.git
+git clone https://github.com/Alex-wangwang/HyperOS3ScrollSetter.git
 cd HyperOS3ScrollSetter
 # Open the project in Android Studio and build
+```

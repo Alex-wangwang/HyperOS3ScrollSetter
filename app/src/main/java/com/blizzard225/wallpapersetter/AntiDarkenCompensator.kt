@@ -2,6 +2,8 @@ package com.blizzard225.wallpapersetter
 
 import android.graphics.Bitmap
 import android.graphics.ColorSpace
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 
 /** 壁纸压暗（transformColor）的逆运算：设置前把壁纸提亮，压暗后表现为原图 */
 object AntiDarkenCompensator {
@@ -19,7 +21,7 @@ object AntiDarkenCompensator {
         while (y < src.height) {
             var x = 0
             while (x < src.width) {
-                val p = src.getPixel(x, y)
+                val p = src[x, y]
                 val r = ((p shr 16) and 0xFF) / 255f
                 val g = ((p shr 8) and 0xFF) / 255f
                 val b = (p and 0xFF) / 255f
@@ -138,7 +140,7 @@ object AntiDarkenCompensator {
 
         val colorSpace = src.colorSpace
             ?: ColorSpace.get(ColorSpace.Named.SRGB)
-        val result = Bitmap.createBitmap(
+        val result = createBitmap(
             w, h, src.config ?: Bitmap.Config.ARGB_8888, true, colorSpace)
         result.setPixels(pixels, 0, w, 0, 0, w, h)
         return result

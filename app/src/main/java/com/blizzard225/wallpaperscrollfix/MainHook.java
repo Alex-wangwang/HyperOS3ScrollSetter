@@ -10,7 +10,6 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.database.ContentObserver;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
@@ -341,11 +340,8 @@ public class MainHook extends XposedModule {
                     }
                 }
             };
-            if (Build.VERSION.SDK_INT >= 33) {
-                context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-            } else {
-                context.registerReceiver(receiver, filter);
-            }
+            // 宿主与设置器分属不同应用，需要接收设置器发来的定向广播。
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
             hostReceiverRegistered = true;
             log("registerHostReceivers OK");
         } catch (Throwable t) {

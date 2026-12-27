@@ -19,13 +19,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="选择壁纸"
+            android:text="@string/wallpaper_select"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="14dp" />
 
-        <!-- 单一入口（UI 需求）：激活=图片/视频组合选择，免root=仅图片；
-             选中后文案变"重新选择"，同行出现「清空」（只清当前勾选槽） -->
+        <!-- 「清空」只清当前预览，暂存区副本在独立入口中管理。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -37,7 +36,7 @@
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_weight="1"
-                android:text="选择壁纸"
+                android:text="@string/wallpaper_select"
                 android:textColor="?attr/colorOnPrimary"
                 app:backgroundTint="?attr/colorPrimary"
                 app:cornerRadius="26dp"
@@ -50,10 +49,53 @@
                 android:layout_height="52dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="清空"
+                android:text="@string/wallpaper_clear_preview"
                 android:visibility="gone"
                 app:cornerRadius="26dp" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGallery"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/gallery_select"
+            android:textAllCaps="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:icon="@drawable/ic_gallery"
+            app:iconGravity="textStart"
+            app:cornerRadius="26dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/gallery_long_press"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStaging"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/staging_title"
+            app:icon="@drawable/ic_staging"
+            app:iconGravity="textStart"
+            app:cornerRadius="26dp" />
+
+        <TextView
+            android:id="@+id/stagingProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
     </LinearLayout>
 

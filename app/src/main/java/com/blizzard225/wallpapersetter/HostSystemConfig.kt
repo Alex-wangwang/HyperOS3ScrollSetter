@@ -9,7 +9,9 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.core.content.edit
 import com.google.android.material.textfield.TextInputEditText
+import java.util.Locale
 
 /**
  * 宿主设备卡片：HyperOS3 / HyperOS4、设备类型（手机/平板）、平板分辨率
@@ -78,8 +80,13 @@ class HostSystemConfig(
             else -> rgDevice.clearCheck()
         }
         rgRes.check(if (tabletPreset) R.id.rbResPreset else R.id.rbResCustom)
-        if (editResWidth.text.isNullOrBlank()) editResWidth.setText(tabletResW.toString())
-        if (editResHeight.text.isNullOrBlank()) editResHeight.setText(tabletResH.toString())
+        // 数字输入框按整数解析，回填时保持无分组的 ASCII 数字。
+        if (editResWidth.text.isNullOrBlank()) {
+            editResWidth.setText(String.format(Locale.ROOT, "%d", tabletResW))
+        }
+        if (editResHeight.text.isNullOrBlank()) {
+            editResHeight.setText(String.format(Locale.ROOT, "%d", tabletResH))
+        }
         applyVisibility()
 
         // 只有模块模式使用壁纸进程回传的系统版本。
@@ -95,11 +102,7 @@ class HostSystemConfig(
             }
         }
         val stateFilter = IntentFilter(AppContracts.ACTION_WALLPAPER_STATE)
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(hostStateReceiver, stateFilter, Context.RECEIVER_EXPORTED)
-        } else {
-            activity.registerReceiver(hostStateReceiver, stateFilter)
-        }
+        activity.registerReceiver(hostStateReceiver, stateFilter, Context.RECEIVER_EXPORTED)
 
         rgHost.setOnCheckedChangeListener { _, checkedId ->
             setHostSystem(
@@ -121,7 +124,7 @@ class HostSystemConfig(
         }
         rgRes.setOnCheckedChangeListener { _, checkedId ->
             tabletPreset = checkedId == R.id.rbResPreset
-            prefs.edit().putBoolean(TABLET_PRESET_KEY, tabletPreset).apply()
+            prefs.edit { putBoolean(TABLET_PRESET_KEY, tabletPreset) }
             applyVisibility()
         }
         editResWidth.addTextChangedListener(object : TextWatcher {
@@ -130,7 +133,7 @@ class HostSystemConfig(
             override fun afterTextChanged(s: android.text.Editable?) {
                 val v = s?.toString()?.toIntOrNull() ?: return
                 tabletResW = v
-                prefs.edit().putInt(TABLET_RES_W_KEY, v).apply()
+                prefs.edit { putInt(TABLET_RES_W_KEY, v) }
             }
         })
         editResHeight.addTextChangedListener(object : TextWatcher {
@@ -139,7 +142,7 @@ class HostSystemConfig(
             override fun afterTextChanged(s: android.text.Editable?) {
                 val v = s?.toString()?.toIntOrNull() ?: return
                 tabletResH = v
-                prefs.edit().putInt(TABLET_RES_H_KEY, v).apply()
+                prefs.edit { putInt(TABLET_RES_H_KEY, v) }
             }
         })
     }
@@ -183,15 +186,15 @@ class HostSystemConfig(
         hostSystem = host
         try {
             activity.getSharedPreferences(HOST_PREFS, Context.MODE_PRIVATE)
-                .edit().putInt(HOST_KEY, host).apply()
+                .edit { putInt(HOST_KEY, host) }
         } catch (e: Exception) {
         }
         applyVisibility()
         val name = hostSystemName(host) ?: return
         if (isModuleActive()) {
-            AppToasts.show(activity, "重启「壁纸」后生效")
+            AppToasts.show(activity, activity.getString(R.string.effect_mode_restart_wallpaper))
         } else {
-            AppToasts.show(activity, "宿主系统已选择 $name，设置壁纸时立即生效")
+            AppToasts.show(activity, activity.getString(R.string.host_system_selected, name))
         }
     }
 
@@ -200,7 +203,7 @@ class HostSystemConfig(
         deviceType = type
         try {
             activity.getSharedPreferences(HOST_PREFS, Context.MODE_PRIVATE)
-                .edit().putInt(DEVICE_KEY, type).apply()
+                .edit { putInt(DEVICE_KEY, type) }
         } catch (e: Exception) {
         }
         applyVisibility()
@@ -208,13 +211,13 @@ class HostSystemConfig(
 
     private fun updateHostWorkingText(version: Int) {
         val tv = activity.findViewById<TextView?>(R.id.tvHostWorking) ?: return
-        val name = hostSystemName(version) ?: "未选择"
-        tv.text = "当前工作在 $name"
+        tv.text = hostSystemName(version)?.let { activity.getString(R.string.working_status, it) }
+            ?: activity.getString(R.string.working_unselected)
     }
 
     private fun hostSystemName(version: Int): String? = when (version) {
-        3 -> "HyperOS3"
-        4 -> "HyperOS4"
+        3 -> activity.getString(R.string.host_hyperos_3)
+        4 -> activity.getString(R.string.host_hyperos_4)
         else -> null
     }
 

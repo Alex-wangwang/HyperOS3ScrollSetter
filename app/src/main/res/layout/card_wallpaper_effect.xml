@@ -21,7 +21,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="壁纸效果"
+            android:text="@string/effect_title"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="12dp" />
@@ -36,7 +36,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="动态效果"
+                android:text="@string/effect_dynamic"
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurface" />
 
@@ -45,7 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="当前工作在 未选择"
+                android:text="@string/working_unselected"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
@@ -97,7 +97,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="效果类型"
+            android:text="@string/effect_type"
             android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="4dp" />
@@ -117,7 +117,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="原图"
+                android:text="@string/effect_original"
                 android:checked="true" />
 
             <com.google.android.material.chip.Chip
@@ -126,7 +126,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="模糊" />
+                android:text="@string/effect_blur" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect60000"
@@ -134,7 +134,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="透镜" />
+                android:text="@string/effect_lens" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect10000"
@@ -142,7 +142,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="细条纹" />
+                android:text="@string/effect_thin_stripes" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect10001"
@@ -150,7 +150,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="粗条纹" />
+                android:text="@string/effect_thick_stripes" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect10002"
@@ -158,7 +158,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="棱镜" />
+                android:text="@string/effect_prism" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect10003"
@@ -166,7 +166,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="细线" />
+                android:text="@string/effect_fine_lines" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect10004"
@@ -174,7 +174,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="波纹" />
+                android:text="@string/effect_ripple" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEffect70000"
@@ -182,7 +182,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:checkedIcon="@null"
-                android:text="水波" />
+                android:text="@string/effect_water" />
 
         </com.google.android.material.chip.ChipGroup>
 
@@ -199,7 +199,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="磨砂效果"
+                android:text="@string/effect_frosted"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             <TextView
@@ -207,7 +207,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
-                android:text="给其他效果叠加模糊效果"
+                android:text="@string/effect_frosted_hint"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -225,7 +225,7 @@
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:text="应用桌面壁纸效果"
+            android:text="@string/effect_apply_home"
             android:textColor="?attr/colorOnPrimary"
             app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp"
@@ -237,7 +237,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="8dp"
-            android:text="应用锁屏壁纸效果"
+            android:text="@string/effect_apply_lock"
             android:textColor="?attr/colorOnPrimary"
             app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp"

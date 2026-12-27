@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
-            android:contentDescription="壁纸预览" />
+            android:contentDescription="@string/wallpaper_preview" />
 
         <!-- 视频模式预览：静音循环播放（不可交互），按视频画幅自适应高度 -->
         <com.blizzard225.wallpapersetter.VideoPreviewView
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/wallpaper_video_preview_height"
             android:visibility="gone"
-            android:contentDescription="视频壁纸预览" />
+            android:contentDescription="@string/wallpaper_video_preview" />
 
         <LinearLayout
             android:id="@+id/previewPlaceholder"
@@ -42,7 +42,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🖼️"
+                android:text="@string/wallpaper_preview_icon"
                 android:textSize="40sp"
                 android:layout_marginBottom="10dp" />
 
@@ -50,7 +50,7 @@
                 android:id="@+id/tvPreviewHint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="尚未选择壁纸"
+                android:text="@string/wallpaper_preview_empty"
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 

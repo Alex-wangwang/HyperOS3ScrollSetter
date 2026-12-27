@@ -1,13 +1,13 @@
 package com.blizzard225.wallpapersetter
 
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.toColorInt
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import rikka.shizuku.Shizuku
@@ -142,9 +142,9 @@ class ShizukuModuleController(
             if (now < graceDeadline) ModuleActivation.DETECTING else ModuleActivation.INACTIVE
         }
         if (statusPending) {
-            moduleStatusCard.setCardBackgroundColor(Color.parseColor("#C4C4C4"))
+            moduleStatusCard.setCardBackgroundColor("#C4C4C4".toColorInt())
             moduleStatusIcon.text = "…"
-            moduleStatusText.text = "正在检测模块激活…"
+            moduleStatusText.setText(R.string.module_status_detecting)
             if (previous != activation) onStatusApplied()
             return
         }
@@ -196,19 +196,19 @@ class ShizukuModuleController(
     private fun updateModuleStatusCard() {
         when {
             moduleActive -> {
-                moduleStatusCard.setCardBackgroundColor(Color.parseColor("#31D362"))
+                moduleStatusCard.setCardBackgroundColor("#31D362".toColorInt())
                 moduleStatusIcon.text = "✓"
-                moduleStatusText.text = "已激活\nLSPosed"
+                moduleStatusText.setText(R.string.module_status_active)
             }
             shizukuPermissionGranted -> {
-                moduleStatusCard.setCardBackgroundColor(Color.parseColor("#FF9A2F"))
+                moduleStatusCard.setCardBackgroundColor("#FF9A2F".toColorInt())
                 moduleStatusIcon.text = "○"
-                moduleStatusText.text = "免Root工作中\nShizuku"
+                moduleStatusText.setText(R.string.module_status_shizuku)
             }
             else -> {
-                moduleStatusCard.setCardBackgroundColor(Color.parseColor("#FF0000"))
+                moduleStatusCard.setCardBackgroundColor("#FF0000".toColorInt())
                 moduleStatusIcon.text = "✕"
-                moduleStatusText.text = "未激活\nNone"
+                moduleStatusText.setText(R.string.module_status_inactive)
             }
         }
     }
@@ -275,7 +275,7 @@ class ShizukuModuleController(
         val btn = btnCopyCommand
 
         if (moduleActive) {
-            btn.text = "无需手动设置"
+            btn.setText(R.string.scroll_automatic)
             btn.isEnabled = false
             btn.alpha = 0.5f
             btn.setOnClickListener { }
@@ -286,13 +286,13 @@ class ShizukuModuleController(
         btn.alpha = 1.0f
 
         if (shizukuPermissionGranted) {
-            btn.text = "开启随屏滚动"
+            btn.setText(R.string.scroll_enable)
 
             btn.setOnClickListener {
                 runShizukuAction { WallpaperCommands.enableScroll(activity) { onShizukuBroken() } }
             }
         } else {
-            btn.text = "复制命令"
+            btn.setText(R.string.scroll_copy_command)
 
             btn.setOnClickListener {
                 WallpaperCommands.copyScrollCommand(activity)
@@ -312,8 +312,8 @@ class ShizukuModuleController(
         }
         jitterCard.visibility = View.VISIBLE
         if (shizukuPermissionGranted) {
-            btnZoomOff.text = "关闭壁纸缩放"
-            btnZoomOn.text = "打开壁纸缩放"
+            btnZoomOff.setText(R.string.jitter_disable_zoom)
+            btnZoomOn.setText(R.string.jitter_enable_zoom)
             btnZoomOff.setOnClickListener {
                 runShizukuAction { WallpaperCommands.setWallpaperZoom(activity, false) { onShizukuBroken() } }
             }
@@ -321,8 +321,8 @@ class ShizukuModuleController(
                 runShizukuAction { WallpaperCommands.setWallpaperZoom(activity, true) { onShizukuBroken() } }
             }
         } else {
-            btnZoomOff.text = "复制关闭壁纸缩放命令"
-            btnZoomOn.text = "复制打开壁纸缩放命令"
+            btnZoomOff.setText(R.string.jitter_copy_disable_zoom_command)
+            btnZoomOn.setText(R.string.jitter_copy_enable_zoom_command)
             btnZoomOff.setOnClickListener { WallpaperCommands.copyZoomCommand(activity, false) }
             btnZoomOn.setOnClickListener { WallpaperCommands.copyZoomCommand(activity, true) }
         }

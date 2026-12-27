@@ -1,65 +1,35 @@
 package com.blizzard225.wallpapersetter
 
 import android.app.WallpaperManager
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
+import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
+import androidx.core.graphics.scale
 import java.io.File
 
 /** 壁纸位图处理：解码、设置到桌面/锁屏、HyperOS4 引擎规则扩展 */
 object WallpaperBitmap {
 
-    fun decodeUri(context: Context, uri: Uri): Bitmap? {
-        return try {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                // 方案2：恒 DISPLAY_P3 容器解码——sRGB 源装入 P3 数值恒等，
-                // setBitmap 链落盘后 isWideGamut=true → wide_color 自动置位，
-                // 与 aod 编辑器链语义等价（标准显示模式无副作用）
-                BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
-                    inPreferredColorSpace =
-                        android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.DISPLAY_P3)
-                })
+    /** 系统解码器会按 EXIF 方向旋转。缩略图限制长边，裁剪图沿用原来的 P3 软件位图。 */
+    fun decodeImage(file: File, thumbnail: Boolean = false): Bitmap =
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val size = info.size
+            val side = maxOf(size.width, size.height)
+            // 超大原图可能超出 Canvas 的单张位图限制。只缩小编辑用的位图，暂存副本保留原始字节。
+            val scale = if (thumbnail) 384.0 / side else minOf(
+                8192.0 / side, kotlin.math.sqrt(20_000_000.0 / size.width / size.height)
+            )
+            if (scale < 1.0) {
+                decoder.setTargetSize(maxOf(1, (size.width * scale).toInt()),
+                    maxOf(1, (size.height * scale).toInt()))
             }
-        } catch (e: Exception) {
-            val debugInfo = buildString {
-                appendLine("=== WallpaperSetter 解码失败 ===")
-                appendLine("时间: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())}")
-                appendLine("URI: $uri")
-                appendLine("scheme: ${uri.scheme}")
-                appendLine("authority: ${uri.authority}")
-                appendLine("path: ${uri.path}")
-                appendLine("系统: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
-                appendLine("Android版本: ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
-                appendLine()
-                appendLine("异常信息: ${e.javaClass.name}: ${e.message}")
-                appendLine()
-                appendLine("堆栈:")
-                appendLine(android.util.Log.getStackTraceString(e))
+            if (!thumbnail) {
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.DISPLAY_P3))
             }
-
-            // 依然保留 Logcat 输出，方便自己本地调试时看
-            android.util.Log.e("WallpaperSetter", "Failed to decode URI: $uri", e)
-
-            // 写入剪贴板
-            try {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val clip = ClipData.newPlainText("WallpaperSetter Debug Info", debugInfo)
-                clipboard.setPrimaryClip(clip)
-
-                AppToasts.show(context, "解码失败: ${e.message}\n详细信息已复制到剪贴板，可反馈给开发者")
-            } catch (clipEx: Exception) {
-                // 极端情况下剪贴板本身也可能不可用，避免二次崩溃
-                android.util.Log.e("WallpaperSetter", "Failed to copy to clipboard", clipEx)
-                AppToasts.show(context, "解码失败: ${e.message}")
-            }
-
-            null
         }
-    }
 
     /** @return true=写入成功（清缓存由调用方处理） */
     fun setBoth(context: Context, bitmap: Bitmap): Boolean =
@@ -77,14 +47,7 @@ object WallpaperBitmap {
     /** 桌面/锁屏/双端写入的公共实现（API82 沿用具体目标成功文案） */
     private fun setBitmap(context: Context, bitmap: Bitmap, flags: Int, successToast: String): Boolean {
         return try {
-            val wm = WallpaperManager.getInstance(context)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                wm.setBitmap(bitmap, null, true, flags)
-            } else {
-                // 旧 API 无 flags 概念，只能整体设置（锁屏目标退化为系统默认行为）
-                wm.setBitmap(bitmap)
-            }
+            WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, flags)
 
             AppToasts.show(context, successToast)
             true
@@ -117,7 +80,7 @@ object WallpaperBitmap {
             nh = (nh * k).toInt()
         }
         if (nw <= src.width || nh <= src.height) return src
-        val out = Bitmap.createScaledBitmap(src, nw, nh, true)
+        val out = src.scale(nw, nh, filter = true)
         AppToasts.show(context, "已按 HyperOS4 引擎规则扩展壁纸至 ${nw}x${nh}")
         return out
     }

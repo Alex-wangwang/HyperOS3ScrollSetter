@@ -4,7 +4,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -18,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:paddingHorizontal="8dp"
-            app:title="壁纸设置器"
+            app:title="@string/app_name"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge">
 
             <!-- 重启壁纸（方案1）：宿主内自杀重启优先，Shizuku/Root 降级，皆无则置灰 -->
@@ -33,7 +32,7 @@
                 android:layout_gravity="end|center_vertical"
                 android:minWidth="0dp"
                 android:paddingHorizontal="16dp"
-                android:text="重启「壁纸」"
+                android:text="@string/restart_wallpaper"
                 android:textSize="13sp" />
 
         </com.google.android.material.appbar.MaterialToolbar>
@@ -52,6 +51,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <!-- 左栏：模块状态 + 壁纸预览 -->

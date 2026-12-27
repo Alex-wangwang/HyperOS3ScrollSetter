@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- res/values/colors.xml -->
-<!-- 仅保留 brand 固定色，其他语义色由 DynamicColors / Material3 主题接管 -->
-<resources>
-    <color name="brand_primary">#36618C</color>
-</resources>

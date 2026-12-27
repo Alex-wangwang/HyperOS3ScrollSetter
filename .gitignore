@@ -4,7 +4,15 @@
 
 # Gradle
 .gradle/
+.kotlin/
 local.properties
+
+# Local signing files
+*.keystore
+*.jks
+*.p12
+*.dpapi
+keystore.properties
 
 # Build outputs
 build/

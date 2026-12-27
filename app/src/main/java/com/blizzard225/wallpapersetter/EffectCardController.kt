@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -14,7 +13,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -231,11 +233,7 @@ class EffectCardController(
 
         // 宿主代查的壁纸状态回传（RECEIVER_EXPORTED：宿主进程发来的定向广播）
         val stateFilter = IntentFilter(AppContracts.ACTION_WALLPAPER_STATE)
-        if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(stateReceiver, stateFilter, Context.RECEIVER_EXPORTED)
-        } else {
-            activity.registerReceiver(stateReceiver, stateFilter)
-        }
+        activity.registerReceiver(stateReceiver, stateFilter, Context.RECEIVER_EXPORTED)
         updateVisibility()
     }
 
@@ -335,7 +333,7 @@ class EffectCardController(
 
     private fun chooseMode(mode: Int) {
         if (!isActive() || mode == (pendingMode() ?: savedMode)) return
-        modePrefs.edit().putInt(PENDING_MODE, mode).apply()
+        modePrefs.edit { putInt(PENDING_MODE, mode) }
         syncMode()
         renderMode()
         if (workingMode != mode) {
@@ -370,20 +368,23 @@ class EffectCardController(
             hint
         }
         tvEffectWorking.text = when (state) {
-            ModuleActivation.DETECTING -> "正在检测模块激活…"
-            ModuleActivation.INACTIVE -> "当前工作在 默认"
+            ModuleActivation.DETECTING -> activity.getString(R.string.module_status_detecting)
+            ModuleActivation.INACTIVE -> workingStatus(R.string.effect_mode_default)
             ModuleActivation.ACTIVE -> when (hostState) {
-                HostState.CHECKING -> "正在查询工作档位…"
-                HostState.NEEDS_RESTART -> "尚未注入，需要重启「壁纸」"
+                HostState.CHECKING -> activity.getString(R.string.effect_mode_checking)
+                HostState.NEEDS_RESTART -> activity.getString(R.string.effect_mode_not_loaded)
                 HostState.READY -> when (workingMode) {
-                    MODE_DEFAULT -> "当前工作在 默认"
-                    MODE_ENHANCED -> "当前工作在 增强"
-                    MODE_FORCE -> "当前工作在 强制"
-                    else -> "正在查询工作档位…"
+                    MODE_DEFAULT -> workingStatus(R.string.effect_mode_default)
+                    MODE_ENHANCED -> workingStatus(R.string.effect_mode_enhanced)
+                    MODE_FORCE -> workingStatus(R.string.effect_mode_force)
+                    else -> activity.getString(R.string.effect_mode_checking)
                 }
             }
         }
     }
+
+    private fun workingStatus(@StringRes modeName: Int): String =
+        activity.getString(R.string.working_status, activity.getString(modeName))
 
     private fun pendingMode(): Int? =
         modePrefs.getInt(PENDING_MODE, -1).takeIf { it in MODE_DEFAULT..MODE_FORCE }
@@ -410,7 +411,7 @@ class EffectCardController(
     private fun rememberMode(mode: Int) {
         savedMode = mode
         if (modePrefs.getInt(CONFIRMED_MODE, -1) != mode) {
-            modePrefs.edit().putInt(CONFIRMED_MODE, mode).apply()
+            modePrefs.edit { putInt(CONFIRMED_MODE, mode) }
         }
     }
 
@@ -441,13 +442,23 @@ class EffectCardController(
         return modeService?.getRemotePreferences(MODE_PREFS).also { remoteModePrefs = it }
     }
 
+    // 远程偏好必须确认写入成功才能更新本地镜像、通知宿主或重启壁纸。
+    private fun commitRemote(editor: SharedPreferences.Editor): Boolean {
+        try {
+            return editor.commit()
+        } catch (failure: Exception) {
+            Log.w("WallpaperSetter", "Could not commit remote wallpaper preferences", failure)
+            return false
+        }
+    }
+
     private fun syncMode(): Boolean {
         // 只有用户的显式选择（PENDING）才写远端：selectedMode 可能是宽限期/未激活的
         // 显示锁定值，反写会覆盖已保存档位（"重进被重置为默认"的根因）
         val mode = pendingMode() ?: return true
         try {
             val remote = remotePreferences() ?: return false
-            if (!remote.edit().putInt(MODE_SETTING, mode).commit()) {
+            if (!commitRemote(remote.edit().putInt(MODE_SETTING, mode))) {
                 Log.w("WallpaperSetter", "Remote wallpaper mode commit failed: $mode")
                 return false
             }
@@ -456,7 +467,7 @@ class EffectCardController(
             Log.w("WallpaperSetter", "Could not save remote wallpaper mode", failure)
             return false
         }
-        modePrefs.edit().remove(PENDING_MODE).apply()
+        modePrefs.edit { remove(PENDING_MODE) }
         rememberMode(mode)
         renderMode()
         sendModeBroadcast(mode)
@@ -507,8 +518,8 @@ class EffectCardController(
 
     /** 高级设置折叠：点击标题行展开/收起 */
     private fun toggleAdvancedSettings() {
-        val expand = layoutAdvancedContent.visibility != View.VISIBLE
-        layoutAdvancedContent.visibility = if (expand) View.VISIBLE else View.GONE
+        val expand = !layoutAdvancedContent.isVisible
+        layoutAdvancedContent.isVisible = expand
         tvAdvancedArrow.text = if (expand) "▲" else "▼"
         updateAdvancedSpacing()
     }
@@ -519,7 +530,7 @@ class EffectCardController(
      */
     private fun updateAdvancedSpacing() {
         val lp = btnEffectHome.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val margin = if (layoutAdvancedContent.visibility == View.VISIBLE) 0
+        val margin = if (layoutAdvancedContent.isVisible) 0
             else (12 * activity.resources.displayMetrics.density).toInt()
         if (lp.topMargin != margin) {
             lp.topMargin = margin
@@ -596,12 +607,7 @@ class EffectCardController(
                 intent.putExtra(key, value)
             }
         }
-        val committed = try {
-            remoteEditor.commit()
-        } catch (_: Exception) {
-            false
-        }
-        if (!committed) {
+        if (!commitRemote(remoteEditor)) {
             showToast("保存失败，请重试")
             return
         }

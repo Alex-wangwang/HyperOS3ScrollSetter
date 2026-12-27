@@ -4,8 +4,9 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
-import android.view.ViewParent
+import android.view.ViewConfiguration
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.graphics.toColorInt
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -29,6 +30,8 @@ class CropImageView @JvmOverloads constructor(
     private var dragStartX = 0f
     private var dragStartY = 0f
     private var cropStartRect = RectF()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var tapCandidate = false
 
     private enum class ResizeEdge {
         NONE, LEFT, TOP, RIGHT, BOTTOM,
@@ -80,7 +83,7 @@ class CropImageView @JvmOverloads constructor(
 
     private fun drawOverlay(canvas: Canvas) {
         val paint = Paint().apply {
-            color = Color.parseColor("#80000000")
+            color = "#80000000".toColorInt()
             style = Paint.Style.FILL
         }
 
@@ -98,7 +101,7 @@ class CropImageView @JvmOverloads constructor(
         }
 
         val gridPaint = Paint().apply {
-            color = Color.parseColor("#80FFFFFF")
+            color = "#80FFFFFF".toColorInt()
             style = Paint.Style.STROKE
             strokeWidth = 1f
         }
@@ -138,24 +141,22 @@ class CropImageView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        when (event.action) {
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                parent.requestDisallowInterceptTouchEvent(true)
-                val edge = detectEdge(event.x, event.y)
-                if (edge != ResizeEdge.NONE) {
-                    isResizing = true
-                    resizeEdge = edge
-                    dragStartX = event.x
-                    dragStartY = event.y
-                    cropStartRect.set(cropRect)
-                } else if (isInsideCropRect(event.x, event.y)) {
-                    isDragging = true
-                    dragStartX = event.x
-                    dragStartY = event.y
-                    cropStartRect.set(cropRect)
-                }
+                parent?.requestDisallowInterceptTouchEvent(true)
+                dragStartX = event.x
+                dragStartY = event.y
+                cropStartRect.set(cropRect)
+                resizeEdge = detectEdge(event.x, event.y)
+                isResizing = resizeEdge != ResizeEdge.NONE
+                isDragging = !isResizing && isInsideCropRect(event.x, event.y)
+                // 未设置点击动作时，仍可直接微调裁剪框，不设最小拖动距离。
+                tapCandidate = isClickable && isEnabled
             }
+            MotionEvent.ACTION_POINTER_DOWN -> tapCandidate = false
             MotionEvent.ACTION_MOVE -> {
+                if (tapCandidate && withinTapSlop(event)) return true
+                tapCandidate = false
                 val dx = event.x - dragStartX
                 val dy = event.y - dragStartY
 
@@ -174,14 +175,22 @@ class CropImageView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val click = event.actionMasked == MotionEvent.ACTION_UP && tapCandidate && withinTapSlop(event)
+                tapCandidate = false
                 isDragging = false
                 isResizing = false
                 resizeEdge = ResizeEdge.NONE
-                parent.requestDisallowInterceptTouchEvent(false)
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (click) performClick()
             }
         }
         return true
     }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    private fun withinTapSlop(event: MotionEvent): Boolean =
+        abs(event.x - dragStartX) <= touchSlop && abs(event.y - dragStartY) <= touchSlop
 
     private fun detectEdge(x: Float, y: Float): ResizeEdge {
         val s = edgeTouchSlop

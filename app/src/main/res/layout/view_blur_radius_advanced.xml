@@ -23,14 +23,14 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="高级设置"
+            android:text="@string/effect_advanced"
             android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="留空保存以恢复默认"
+            android:text="@string/effect_advanced_hint"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -43,7 +43,7 @@
             android:id="@+id/tvAdvancedArrow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="▼"
+            android:text="@string/effect_expand_icon"
             android:textSize="14sp" />
 
     </LinearLayout>
@@ -66,7 +66,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-细条纹磨砂效果"
+                android:text="@string/blur_radius_thin_stripes"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -76,7 +76,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="10"
+                    android:hint="@string/blur_radius_thin_stripes_default"
                     android:id="@+id/editBlurRadius10000"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -98,7 +98,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-粗条纹磨砂效果"
+                android:text="@string/blur_radius_thick_stripes"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -108,7 +108,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="25"
+                    android:hint="@string/blur_radius_thick_stripes_default"
                     android:id="@+id/editBlurRadius10001"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -130,7 +130,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-棱镜磨砂效果"
+                android:text="@string/blur_radius_prism"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -140,7 +140,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="8"
+                    android:hint="@string/blur_radius_prism_default"
                     android:id="@+id/editBlurRadius10002"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -162,7 +162,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-细线磨砂效果"
+                android:text="@string/blur_radius_fine_lines"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -172,7 +172,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="25"
+                    android:hint="@string/blur_radius_fine_lines_default"
                     android:id="@+id/editBlurRadius10003"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -194,7 +194,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-波纹磨砂效果"
+                android:text="@string/blur_radius_ripple"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -204,7 +204,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="20"
+                    android:hint="@string/blur_radius_ripple_default"
                     android:id="@+id/editBlurRadius10004"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -226,7 +226,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="模糊半径-模糊效果"
+                android:text="@string/blur_radius_blur"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -236,7 +236,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="76"
+                    android:hint="@string/blur_radius_blur_default"
                     android:id="@+id/editBlurRadius30000"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -259,7 +259,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="透镜效果-大球面半径"
+                android:text="@string/lens_large_radius"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -269,7 +269,7 @@
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-                    android:hint="888"
+                    android:hint="@string/lens_large_radius_default"
                     android:id="@+id/editLensRadius60000"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -292,7 +292,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="透镜效果-小球面半径"
+                android:text="@string/lens_small_radius"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -303,7 +303,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
                     android:id="@+id/editLensRadius2"
-                    android:hint="470"
+                    android:hint="@string/lens_small_radius_default"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
@@ -324,7 +324,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="透镜效果-胶囊端部半径"
+                android:text="@string/lens_capsule_radius"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -335,7 +335,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
                     android:id="@+id/editLensCapsuleRadius"
-                    android:hint="210"
+                    android:hint="@string/lens_capsule_radius_default"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
@@ -356,7 +356,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="透镜效果-圆角方板圆角半径"
+                android:text="@string/lens_corner_radius"
                 android:textSize="12sp" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -367,7 +367,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
                     android:id="@+id/editLensCornerRadius"
-                    android:hint="110"
+                    android:hint="@string/lens_corner_radius_default"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
@@ -384,7 +384,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"
-            android:text="保存"
+            android:text="@string/effect_save"
             android:textColor="?attr/colorOnPrimary"
             app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp" />

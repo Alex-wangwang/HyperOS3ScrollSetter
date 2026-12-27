@@ -1,5 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">壁纸设置器</string>
+    <string name="restart_wallpaper">重启「壁纸」</string>
+
+    <string name="module_icon_inactive" translatable="false">✗</string>
+    <string name="module_status_inactive">未激活\nNone</string>
+
+    <string name="wallpaper_preview">壁纸预览</string>
+    <string name="wallpaper_video_preview">视频壁纸预览</string>
+    <string name="wallpaper_preview_icon" translatable="false">🖼️</string>
+    <string name="wallpaper_preview_empty">尚未选择壁纸</string>
+
+    <string name="crop_ratio">裁剪比例</string>
+    <string name="crop_ratio_free">任意比例</string>
+    <string name="crop_ratio_21_9" translatable="false">21:9</string>
+    <string name="crop_ratio_16_9" translatable="false">16:9</string>
+    <string name="crop_ratio_16_10" translatable="false">16:10</string>
+    <string name="custom_option">自定义</string>
+    <string name="crop_width">宽度</string>
+    <string name="crop_default_width" translatable="false">16</string>
+    <string name="ratio_separator" translatable="false">:</string>
+    <string name="crop_height">高度</string>
+    <string name="crop_default_height" translatable="false">9</string>
+    <string name="crop_apply">应用</string>
+
+    <string name="host_device">宿主设备</string>
+    <string name="working_unselected">当前工作在 未选择</string>
+    <string name="host_hyperos_3" translatable="false">HyperOS3</string>
+    <string name="host_hyperos_4" translatable="false">HyperOS4</string>
+    <string name="host_device_type">设备类型</string>
+    <string name="host_tablet_landscape">平板横屏</string>
+    <string name="host_phone">手机</string>
+    <string name="host_resolution_preset">预设 3200×2136</string>
+    <string name="host_resolution_width">分辨率宽</string>
+    <string name="host_resolution_height">分辨率高</string>
+    <string name="host_resolution_hint">输入平板屏幕分辨率（宽×高，与桌面方向一致，如 3200×2136）</string>
+
+    <string name="wallpaper_select">选择壁纸</string>
+    <string name="wallpaper_clear_preview">清空</string>
+
+    <string name="wallpaper_apply">应用壁纸</string>
+    <string name="wallpaper_single">单壁纸</string>
+    <string name="wallpaper_dual">双壁纸</string>
+    <string name="wallpaper_light_mode">浅色模式</string>
+    <string name="wallpaper_dark_mode">深色模式</string>
+    <string name="wallpaper_video_hint">超规格视频可能导致发热、耗电增加，具体限制请查询设备 SoC 硬解能力。</string>
+    <string name="wallpaper_apply_single">仅设置单界面</string>
+    <string name="wallpaper_apply_home">设置为桌面壁纸</string>
+    <string name="wallpaper_apply_lock">设置为锁屏壁纸</string>
+
+    <string name="scroll_title">随屏滚动</string>
+    <string name="scroll_shizuku_hint">授予 Shizuku 权限后，点击下方按钮，将自动执行命令开启随屏滚动。</string>
+    <string name="scroll_copy_command">复制命令</string>
+
+    <string name="effect_title">壁纸效果</string>
+    <string name="effect_dynamic">动态效果</string>
+    <string name="effect_type">效果类型</string>
+    <string name="effect_original">原图</string>
+    <string name="effect_blur">模糊</string>
+    <string name="effect_lens">透镜</string>
+    <string name="effect_thin_stripes">细条纹</string>
+    <string name="effect_thick_stripes">粗条纹</string>
+    <string name="effect_prism">棱镜</string>
+    <string name="effect_fine_lines">细线</string>
+    <string name="effect_ripple">波纹</string>
+    <string name="effect_water">水波</string>
+    <string name="effect_frosted">磨砂效果</string>
+    <string name="effect_frosted_hint">给其他效果叠加模糊效果</string>
+    <string name="effect_apply_home">应用桌面壁纸效果</string>
+    <string name="effect_apply_lock">应用锁屏壁纸效果</string>
+
+    <string name="effect_advanced">高级设置</string>
+    <string name="effect_advanced_hint">留空保存以恢复默认</string>
+    <string name="effect_expand_icon" translatable="false">▼</string>
+    <string name="blur_radius_thin_stripes">模糊半径-细条纹磨砂效果</string>
+    <string name="blur_radius_thin_stripes_default" translatable="false">10</string>
+    <string name="blur_radius_thick_stripes">模糊半径-粗条纹磨砂效果</string>
+    <string name="blur_radius_thick_stripes_default" translatable="false">25</string>
+    <string name="blur_radius_prism">模糊半径-棱镜磨砂效果</string>
+    <string name="blur_radius_prism_default" translatable="false">8</string>
+    <string name="blur_radius_fine_lines">模糊半径-细线磨砂效果</string>
+    <string name="blur_radius_fine_lines_default" translatable="false">25</string>
+    <string name="blur_radius_ripple">模糊半径-波纹磨砂效果</string>
+    <string name="blur_radius_ripple_default" translatable="false">20</string>
+    <string name="blur_radius_blur">模糊半径-模糊效果</string>
+    <string name="blur_radius_blur_default" translatable="false">76</string>
+    <string name="lens_large_radius">透镜效果-大球面半径</string>
+    <string name="lens_large_radius_default" translatable="false">888</string>
+    <string name="lens_small_radius">透镜效果-小球面半径</string>
+    <string name="lens_small_radius_default" translatable="false">470</string>
+    <string name="lens_capsule_radius">透镜效果-胶囊端部半径</string>
+    <string name="lens_capsule_radius_default" translatable="false">210</string>
+    <string name="lens_corner_radius">透镜效果-圆角方板圆角半径</string>
+    <string name="lens_corner_radius_default" translatable="false">110</string>
+    <string name="effect_save">保存</string>
+
+    <string name="jitter_title">应对壁纸抖动</string>
+    <string name="jitter_hint">应用打断动画时的壁纸缩放由系统Framework控制，与随屏滚动不兼容，会导致壁纸在一些情况下出现抖动，此问题免ROOT条件下无法完美解决，可关闭壁纸缩放应对，自行决定开启或关闭。</string>
+    <string name="jitter_copy_disable_zoom_command">复制关闭壁纸缩放命令</string>
+    <string name="jitter_copy_enable_zoom_command">复制打开壁纸缩放命令</string>
+
+    <string name="gallery_select">选择图库</string>
+    <string name="gallery_long_press">长按可更改本应用的默认图库</string>
+    <string name="gallery_chooser">选择默认图库</string>
+    <string name="gallery_fossify">Fossify 图库</string>
+    <string name="gallery_try_fossify">选用并打开 Fossify</string>
+    <string name="gallery_fossify_unavailable">无法打开 Fossify 图库，请确认已安装并启用。默认图库未更改。</string>
+    <string name="gallery_unavailable">无法打开所选图库，请重新选择</string>
+    <string name="gallery_empty">未找到可用的选图应用，请使用「选择壁纸」</string>
+    <string name="staging_title">暂存区</string>
+    <string name="staging_count">暂存区（%1$d 张）</string>
+    <string name="staging_hint">点按图片进行微调。移除仅删除暂存副本，原图会保留。</string>
+    <string name="staging_empty">暂存区还没有图片\n可从系统文件选择器或默认图库添加</string>
+    <string name="staging_use_image">使用这张暂存图片</string>
+    <string name="staging_select">使用暂存区第 %1$d 张图片</string>
+    <string name="staging_remove">移除暂存区第 %1$d 张图片</string>
+    <string name="staging_confirm_title">从暂存区移除这张图片？</string>
+    <string name="staging_confirm_message">只删除应用内的副本，原图和已设置的壁纸都会保留。</string>
+    <string name="staging_remove_action">移除</string>
+    <string name="staging_clear_all">一键清空</string>
+    <string name="staging_clear_title">清空暂存区？</string>
+    <string name="staging_clear_message">将移除全部 %1$d 张暂存副本。原图、当前预览和已设置的壁纸都会保留。</string>
+    <string name="staging_clear_action">清空暂存区</string>
+    <string name="staging_removing">正在移除暂存副本…</string>
+    <string name="staging_remove_failed">有 %1$d 张暂存副本未能移除，请重试</string>
+    <string name="staging_close">关闭</string>
     <string name="xposed_description">在澎湃OS3/4上设置随屏滚动壁纸。Fix wallpaper scroll on HyperOS3/4 and set wallpapers</string>
     <string name="effect_mode_default">默认</string>
     <string name="effect_mode_enhanced">增强</string>

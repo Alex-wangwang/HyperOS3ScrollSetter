@@ -11,7 +11,6 @@ import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.net.Uri
-import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
@@ -22,6 +21,9 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
+import androidx.core.view.children
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -37,13 +39,13 @@ import java.util.UUID
  * 视频模式（画幅自适应的静音循环预览、隐藏裁剪与模式行）、应用壁纸卡
  * （未选择时隐藏，选择后按类型出内容）、裁剪视图与比例 chips、
  * 浅/深模式与桌面/锁屏范围两组圆形单选、模块模式写入分发与结果接收。
- * 选片动作经 [launchPicker]（mime 参数）交宿主 Activity 执行；
+ * 选片动作经 [launchPicker]（是否允许视频）交宿主 Activity 执行；
  * 模块激活状态由 [moduleActivation] 注入。
  */
 class ModeWallpaperController(
     private val activity: AppCompatActivity,
     private val moduleActivation: () -> ModuleActivation,
-    private val launchPicker: (String) -> Unit
+    private val launchPicker: (Boolean) -> Unit
 ) {
     private data class ImageSubmission(val id: String, val directory: File, val deadline: Long)
 
@@ -86,7 +88,7 @@ class ModeWallpaperController(
     private val ACTION_APPLY_RESULT = "com.blizzard225.wallpapersetter.ACTION_APPLY_RESULT"
 
     val cropImageView: CropImageView = activity.findViewById(R.id.cropImageView)
-    val btnPick: MaterialButton = activity.findViewById(R.id.btnPick)
+    private val btnPick: MaterialButton = activity.findViewById(R.id.btnPick)
     private val applyCard: View = activity.findViewById(R.id.applyCard)
     private val cropOptionsCard: View = activity.findViewById(R.id.cropOptionsCard)
     private val previewPlaceholder: View = activity.findViewById(R.id.previewPlaceholder)
@@ -132,24 +134,18 @@ class ModeWallpaperController(
         val antiDarkenPrefs = activity.getSharedPreferences(ANTI_DARKEN_PREFS, Context.MODE_PRIVATE)
         antiDarkenSwitch.isChecked = antiDarkenPrefs.getBoolean(ANTI_DARKEN_ENABLED, true)
         antiDarkenSwitch.setOnCheckedChangeListener { _, enabled ->
-            antiDarkenPrefs.edit().putBoolean(ANTI_DARKEN_ENABLED, enabled).apply()
+            antiDarkenPrefs.edit { putBoolean(ANTI_DARKEN_ENABLED, enabled) }
         }
         antiDarkenRow.setOnClickListener {
             antiDarkenSwitch.isChecked = !antiDarkenSwitch.isChecked
         }
 
         val resultFilter = IntentFilter(ACTION_APPLY_RESULT)
-        if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(applyResultReceiver, resultFilter, Context.RECEIVER_EXPORTED)
-        } else {
-            activity.registerReceiver(applyResultReceiver, resultFilter)
-        }
+        activity.registerReceiver(applyResultReceiver, resultFilter, Context.RECEIVER_EXPORTED)
 
-        // 选择壁纸（单一入口）：激活=图片/视频组合选择器；免root=仅图片（视频直写受
+        // 系统文件选择器：激活=图片/视频组合选择器；免root=仅图片（视频直写受
         // SELinux 限制实测不可用，见 MiuiWallpaperServiceClient）
-        btnPick.setOnClickListener {
-            launchPicker(if (isActive()) GalleryPicker.MIME_COMBINED else GalleryPicker.MIME_IMAGE)
-        }
+        btnPick.setOnClickListener { launchPicker(isActive()) }
 
         // 需求1「清空」：只清当前勾选槽（视频=清视频；图片=清当前浅/深槽）
         btnClearImage.setOnClickListener { clearCurrentSlot() }
@@ -185,6 +181,14 @@ class ModeWallpaperController(
         updateVideoModeUi()
     }
 
+    /** 后台读图时保持选定的浅色/深色位置，避免结果落到另一个位置。 */
+    fun setSelectionEnabled(enabled: Boolean) {
+        btnPick.isEnabled = enabled
+        btnClearImage.isEnabled = enabled
+        rgWallpaperCount.children.forEach { it.isEnabled = enabled }
+        rgMode.children.forEach { it.isEnabled = enabled }
+    }
+
     fun teardown() {
         stopVideoPlayback()
         try {
@@ -200,7 +204,7 @@ class ModeWallpaperController(
     /** 选择状态变化（图片/视频落地）回调：宿主据此联动效果卡片显隐 */
     var onSelectionChanged: (() -> Unit)? = null
 
-    /** 相册选图落地：归属当前勾选模式并复位裁剪视图（原 imagePicker 回调体） */
+    /** 从暂存区选图：归属当前勾选模式并复位裁剪视图 */
     fun onImagePicked(bitmap: Bitmap) {
         val firstPick = lightBitmap == null && darkBitmap == null && !isVideoMode
         captureCropRect()
@@ -612,7 +616,7 @@ class ModeWallpaperController(
         val file = File(submission.directory, "$name.png")
         val p3 = ColorSpace.get(ColorSpace.Named.DISPLAY_P3)
         val src = if (bitmap.colorSpace == p3) bitmap else {
-            val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888, true, p3)
+            val out = createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888, true, p3)
             Canvas(out).drawBitmap(bitmap, 0f, 0f, null)
             out
         }

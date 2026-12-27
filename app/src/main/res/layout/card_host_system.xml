@@ -20,7 +20,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="宿主设备"
+            android:text="@string/host_device"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="4dp" />
@@ -43,7 +43,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="当前工作在 未选择"
+                android:text="@string/working_unselected"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
@@ -59,7 +59,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="HyperOS3"
+                android:text="@string/host_hyperos_3"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             <com.google.android.material.radiobutton.MaterialRadioButton
@@ -67,7 +67,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="HyperOS4"
+                android:text="@string/host_hyperos_4"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
         </RadioGroup>
@@ -82,7 +82,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="设备类型"
+                android:text="@string/host_device_type"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_marginTop="6dp"
@@ -99,7 +99,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="平板横屏"
+                    android:text="@string/host_tablet_landscape"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
@@ -107,7 +107,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="手机"
+                    android:text="@string/host_phone"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             </RadioGroup>
@@ -130,7 +130,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="预设 3200×2136"
+                        android:text="@string/host_resolution_preset"
                         android:checked="true"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
@@ -139,7 +139,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="自定义"
+                        android:text="@string/custom_option"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 </RadioGroup>
@@ -159,19 +159,18 @@
                         style="@style/Widget.App.TextInputLayout.Pill">
 
                         <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-        android:hint="分辨率宽"
+        android:hint="@string/host_resolution_width"
                             android:id="@+id/editResWidth"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:text="3200" />
+                            android:inputType="number" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=":"
+                        android:text="@string/ratio_separator"
                         android:textSize="18sp"
                         android:layout_marginHorizontal="8dp" />
 
@@ -183,12 +182,11 @@
                         style="@style/Widget.App.TextInputLayout.Pill">
 
                         <com.google.android.material.textfield.TextInputEditText android:gravity="center" android:textAlignment="center"
-        android:hint="分辨率高"
+        android:hint="@string/host_resolution_height"
                             android:id="@+id/editResHeight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:text="2136" />
+                            android:inputType="number" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -199,7 +197,7 @@
                     android:layout_height="wrap_content"
                     android:id="@+id/tvTabletResHint"
                     android:layout_marginTop="8dp"
-                    android:text="输入平板屏幕分辨率（宽×高，与桌面方向一致，如 3200×2136）"
+                    android:text="@string/host_resolution_hint"
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 

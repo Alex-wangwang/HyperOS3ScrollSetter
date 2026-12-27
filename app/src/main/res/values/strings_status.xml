@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_status_detecting">正在检测模块激活…</string>
+    <string name="module_status_active">已激活\nLSPosed</string>
+    <string name="module_status_shizuku">免Root工作中\nShizuku</string>
+    <string name="working_status">当前工作在 %1$s</string>
+    <string name="effect_mode_checking">正在查询工作档位…</string>
+    <string name="effect_mode_not_loaded">尚未注入，需要重启「壁纸」</string>
+    <string name="host_system_selected">宿主系统已选择 %1$s，设置壁纸时立即生效</string>
+    <string name="scroll_automatic">无需手动设置</string>
+    <string name="scroll_enable">开启随屏滚动</string>
+    <string name="jitter_disable_zoom">关闭壁纸缩放</string>
+    <string name="jitter_enable_zoom">打开壁纸缩放</string>
+</resources>
