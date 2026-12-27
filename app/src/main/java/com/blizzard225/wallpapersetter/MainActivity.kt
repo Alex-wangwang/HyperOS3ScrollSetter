@@ -65,7 +65,8 @@ class MainActivity : AppCompatActivity() {
         staging.importSelection(uris, imagesOnly = true)
     }
 
-    private fun launchPicker(allowVideo: Boolean) {
+    private fun launchSystemPicker() {
+        val allowVideo = shizukuController.moduleActive
         try {
             documents.launch(if (allowVideo) arrayOf("image/*", "video/*") else arrayOf("image/*"))
         } catch (_: RuntimeException) {
@@ -86,8 +87,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupStaging() {
-        val pickGallery = findViewById<Button>(R.id.btnGallery)
-        GalleryPickerController(this, pickGallery, gallery::launch).bind()
         val open = findViewById<Button>(R.id.btnStaging)
         val progress = findViewById<TextView>(R.id.stagingProgress)
         open.setOnClickListener { showStaging() }
@@ -100,7 +99,6 @@ class MainActivity : AppCompatActivity() {
                     staging.progress.collect { message ->
                         progress.isVisible = message != null
                         progress.text = message
-                        pickGallery.isEnabled = message == null
                         open.isEnabled = message == null
                         modeController.setSelectionEnabled(message == null)
                     }
@@ -126,7 +124,10 @@ class MainActivity : AppCompatActivity() {
 
         btnRestartWallpaper = findViewById(R.id.btnRestartWallpaper)
 
-        modeController = ModeWallpaperController(this, { shizukuController.activation }, ::launchPicker)
+        val picker = GalleryPickerController(
+            this, findViewById(R.id.btnGallery), ::launchSystemPicker, gallery::launch
+        )
+        modeController = ModeWallpaperController(this, { shizukuController.activation }, picker::setPreviewVisible)
         shizukuController = ShizukuModuleController(this) { onStatusApplied() }
         effectController = EffectCardController(
             this,
@@ -143,6 +144,7 @@ class MainActivity : AppCompatActivity() {
         hostConfig.setup()
         effectController.setup()
         modeController.setup()
+        picker.bind()
         setupStaging()
 
         btnRestartWallpaper.setOnClickListener { restartWallpaper() }

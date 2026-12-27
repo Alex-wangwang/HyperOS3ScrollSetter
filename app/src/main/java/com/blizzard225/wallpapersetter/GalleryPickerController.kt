@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.CheckedTextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -24,6 +23,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.Collator
 import kotlinx.coroutines.Dispatchers
@@ -36,14 +36,18 @@ private const val FOSSIFY = "org.fossify.gallery"
 /** 默认图库仅对本应用生效。保存包名和手动直达标记，应用升级或切换语言后重新获取入口和名称。 */
 internal class GalleryPickerController(
     private val activity: AppCompatActivity,
-    private val button: Button,
-    private val launchPicker: (Intent) -> Unit
+    private val button: MaterialButton,
+    private val launchSystemPicker: () -> Unit,
+    private val launchGallery: (Intent) -> Unit
 ) : DefaultLifecycleObserver {
     private val preferences = activity.getSharedPreferences("wallpaper_gallery", Context.MODE_PRIVATE)
     private val savedPackage: String?
         get() = preferences.getString("package", null)
     private var lookup: Job? = null
     private var dialog: AlertDialog? = null
+    private val galleryIcon = button.icon
+    private var galleryName: String? = null
+    private var hasPreview = false
 
     fun bind() {
         button.setOnClickListener { refreshDefault(open = true) }
@@ -85,8 +89,25 @@ internal class GalleryPickerController(
         chooseGallery()
     }
 
+    // 从图库返回时，异步查询名称和预览解码可能以任意顺序完成。
+    fun setPreviewVisible(present: Boolean) {
+        hasPreview = present
+        button.icon = if (present) null else galleryIcon
+        updateLabel()
+    }
+
     private fun display(app: GalleryApp?) {
-        button.text = app?.name ?: activity.getString(R.string.gallery_select)
+        galleryName = app?.name
+        updateLabel()
+    }
+
+    private fun updateLabel() {
+        button.text = if (hasPreview) {
+            activity.getString(R.string.wallpaper_reselect)
+        } else {
+            galleryName ?: activity.getString(R.string.gallery_select)
+        }
+        button.stateDescription = if (hasPreview) galleryName else null
     }
 
     private fun remember(app: GalleryApp) {
@@ -100,7 +121,7 @@ internal class GalleryPickerController(
 
     private fun tryOpen(app: GalleryApp, error: Int = R.string.gallery_unavailable): Boolean {
         try {
-            launchPicker(app.request)
+            launchGallery(app.request)
             return true
         } catch (_: ActivityNotFoundException) {
             // 图库可能刚被停用或卸载。
@@ -117,9 +138,14 @@ internal class GalleryPickerController(
         val preferred = savedPackage ?: FOSSIFY
         val selected = apps.indexOfFirst { it.packageName == preferred }
         display(apps.getOrNull(selected))
-        val builder = MaterialAlertDialogBuilder(activity).setTitle(R.string.gallery_chooser)
+        val builder = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.gallery_chooser)
+            .setPositiveButton(R.string.gallery_system_picker) { _, _ ->
+                // 仅本次使用系统选择器，保留已选的默认图库。
+                if (button.isEnabled) launchSystemPicker()
+            }
         if (apps.isEmpty()) {
-            builder.setMessage(R.string.gallery_empty).setPositiveButton(android.R.string.ok, null)
+            builder.setMessage(R.string.gallery_empty)
         } else {
             builder.setSingleChoiceItems(GalleryAdapter(activity, apps), selected) { picker, index ->
                 remember(apps[index])

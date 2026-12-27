@@ -8,8 +8,6 @@
 
     <string name="wallpaper_preview">壁纸预览</string>
     <string name="wallpaper_video_preview">视频壁纸预览</string>
-    <string name="wallpaper_preview_icon" translatable="false">🖼️</string>
-    <string name="wallpaper_preview_empty">尚未选择壁纸</string>
 
     <string name="crop_ratio">裁剪比例</string>
     <string name="crop_ratio_free">任意比例</string>
@@ -37,6 +35,7 @@
     <string name="host_resolution_hint">输入平板屏幕分辨率（宽×高，与桌面方向一致，如 3200×2136）</string>
 
     <string name="wallpaper_select">选择壁纸</string>
+    <string name="wallpaper_reselect">重新选择</string>
     <string name="wallpaper_clear_preview">清空</string>
 
     <string name="wallpaper_apply">应用壁纸</string>
@@ -101,13 +100,15 @@
     <string name="jitter_copy_enable_zoom_command">复制打开壁纸缩放命令</string>
 
     <string name="gallery_select">选择图库</string>
-    <string name="gallery_long_press">长按可更改本应用的默认图库</string>
+    <string name="gallery_long_press">长按可更换图库或使用系统选择器</string>
+    <string name="gallery_long_press_video">长按可更换图库或用系统选择器选视频</string>
     <string name="gallery_chooser">选择默认图库</string>
+    <string name="gallery_system_picker">系统选择器</string>
     <string name="gallery_fossify">Fossify 图库</string>
     <string name="gallery_try_fossify">选用并打开 Fossify</string>
     <string name="gallery_fossify_unavailable">无法打开 Fossify 图库，请确认已安装并启用。默认图库未更改。</string>
     <string name="gallery_unavailable">无法打开所选图库，请重新选择</string>
-    <string name="gallery_empty">未找到可用的选图应用，请使用「选择壁纸」</string>
+    <string name="gallery_empty">未找到可用的图库，可用「系统选择器」选择文件。</string>
     <string name="staging_title">暂存区</string>
     <string name="staging_count">暂存区（%1$d 张）</string>
     <string name="staging_hint">点按图片进行微调。移除仅删除暂存副本，原图会保留。</string>

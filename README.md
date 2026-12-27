@@ -14,7 +14,7 @@
 
 **系统要求**　澎湃 OS 3 或 4，基于 Android 15（API 35）或更高版本。
 
-**[个人 fork 测试版下载](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases)**　此版本基于 [BlizzardAn225 的原项目](https://github.com/BlizzardAn225/HyperOS3ScrollSetter)，由 Alex-wangwang 独立签名发布。
+**[下载个人 fork 最新正式版](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases/latest)**　此版本基于 [BlizzardAn225 的原项目](https://github.com/BlizzardAn225/HyperOS3ScrollSetter)，由 Alex-wangwang 独立签名发布。请在发布页下载以 `_release.apk` 结尾的安装包。
 
 **升级与暂存图片**　同一签名的新版本可以覆盖安装。上游版、本地 Debug 版和本 fork 的 Release 版使用相同包名，签名可能不同。若系统提示签名冲突，请保留已安装的版本，先确认原图仍在或已另行备份。卸载或清除数据会删除全部暂存副本。
 
@@ -41,14 +41,15 @@
 
 #### 选择壁纸与暂存区
 
-1. 点「选择壁纸」使用系统文件选择器。部分设备会先显示「安全访问」或照片选择器。模块激活时，可从这里单独选择视频，视频不进入暂存区。
-2. **长按中间的图库按钮**选择默认图库。按钮会显示应用名称，轻点即可打开。设置在重启后保留，只对壁纸设置器生效。首次使用时优先选择已安装的 Fossify 图库。默认图库不可用时，点「选择图库」即可重新选择。
+1. 在「选择壁纸」卡片中，点第一行的图库名称即可选图，下方是「暂存区」。有预览时，第一行变为左侧「重新选择」和右侧「清空」。点「重新选择」仍会打开当前默认图库。
+2. **长按图库名称或「重新选择」**可更换默认图库。设置在重启后保留，只对壁纸设置器生效。首次使用时优先选择已安装的 Fossify 图库。若按钮显示「选择图库」，点按即可选择应用。
    - 认准 Fossify 的包名 `org.fossify.gallery`。若已安装但列表里没有它，可点弹窗底部的「选用并打开 Fossify」。成功后会设为默认图库，切换到其他图库后仍会保留这个入口。首次尝试失败会保留原选择。
-3. 图库按钮仅支持图片。在 Fossify Gallery 中可点右上角菜单的「临时显示隐藏项目」查看隐藏相册。其他图库可用的相册和多选功能取决于该应用及系统。
-4. 选中的图片会自动复制到应用私有暂存区。选一张直接进入微调，多张会打开暂存区。点缩略图可以继续裁剪，再按原流程设置桌面或锁屏。
+3. 图库仅用于选图。在 Fossify 中可点右上角菜单的「临时显示隐藏项目」查看隐藏相册。其他图库可用的相册和多选功能取决于该应用及系统。
+   - 如需从文件选图，长按同一按钮后点「系统选择器」，本次选择不会更改默认图库。部分设备会显示「安全访问」或照片选择器。模块激活时，可从这里单独选择一个视频，视频不进入暂存区。
+4. 选中的图片会自动复制到应用私有暂存区。单选一张或点暂存区里的缩略图后，模块状态下方会显示图片预览，可调整裁剪框和比例。多选时先打开暂存区，点一张图片再微调。
 5. 以后可点「暂存区」再次使用。相同内容只保留一份，重启应用后仍可使用。副本会占用本机空间，清除应用数据或卸载会移除全部副本。
 6. 在暂存区点缩略图右上角的 × 并确认可移除一张。要移除全部，点「一键清空」，核对张数后点「清空暂存区」。两种操作都只删除暂存副本，保留原图、当前预览和已设置的壁纸。
-7. 主界面的「清空」只清除当前预览，暂存区中的图片会保留。
+7. 未选壁纸时，预览区和裁剪工具会收起。主界面的「清空」只清除当前预览，第一行恢复为图库名称。双壁纸模式下，清空一边会保留另一边的预览。暂存区中的图片也会保留。
 
 #### Shizuku / 免 Root
 
@@ -114,9 +115,9 @@ HyperOS 3 removed scrolling wallpapers from the official wallpaper-setting UI an
 
 **Requires HyperOS 3 or 4 based on Android 15 (API 35) or later.**
 
-**[Download this fork’s test builds](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases)**
+**[Download this fork’s latest stable release](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases/latest)**
 
-Alex-wangwang signs and publishes these builds independently of [BlizzardAn225’s original project](https://github.com/BlizzardAn225/HyperOS3ScrollSetter).
+Alex-wangwang signs and publishes these builds independently of [BlizzardAn225’s original project](https://github.com/BlizzardAn225/HyperOS3ScrollSetter). Download the file ending in `_release.apk` from the release page.
 
 **Updates and staged images**
 
@@ -145,14 +146,15 @@ You can install a newer build over an existing one with the same signature. Upst
 
 #### Picking and reusing wallpapers
 
-1. Tap **选择壁纸** to use the system file picker. Some devices show a privacy prompt or photo picker first. With the module active, use this button to select a single video. Videos are never staged.
-2. **Long-press the middle gallery button** to choose a default gallery. The button shows the app’s name. Tap it to open that gallery. This preference survives restarts and applies only to Wallpaper Setter. Fossify Gallery is preferred on first use if available. If the default is unavailable, tap **选择图库** to pick another app.
+1. In the **选择壁纸** (Select wallpaper) card, tap the gallery name above **暂存区** (staging area) to pick an image. Once a preview appears, the top row shows **重新选择** (Reselect) on the left and **清空** (Clear) on the right. Reselect opens your current default gallery.
+2. **Long-press the gallery name or 重新选择** to change your default gallery. This preference survives restarts and applies only to Wallpaper Setter. The app prefers Fossify Gallery on first use if available. If the button says **选择图库** (Choose gallery), tap it to pick an app.
    - Look for `org.fossify.gallery`. If you have Fossify installed but it is missing from the list, tap **选用并打开 Fossify** (Use and open Fossify) at the bottom of the dialog. Once Fossify opens, the app sets it as your default and remembers the entry even if you later choose another gallery. If the first attempt fails, your previous default stays selected.
-3. The gallery button accepts images only. In Fossify Gallery, use the top-right menu to temporarily show hidden items. Other galleries may differ in which albums they show and whether they support multiple selection.
-4. The app saves private copies. One image opens in the crop editor. Multiple images open **暂存区** (the staging area), where you can tap a thumbnail to edit it.
+3. The gallery accepts images only. In Fossify Gallery, use the top-right menu to temporarily show hidden items. Other galleries may differ in which albums they show and whether they support multiple selection.
+   - To browse files, long-press the same button and tap **系统选择器** (System picker). This keeps your default gallery unchanged. Some devices show a privacy prompt or photo picker. With the module active, you can also select a single video here. Videos are never staged.
+4. The app saves private copies. Pick one image or tap a staged thumbnail to see the preview below the module status and adjust the crop area and aspect ratio. If you pick several images, the staging area opens first so you can choose one to edit.
 5. Reopen **暂存区** to reuse images across app restarts. Identical files share a single copy. Copies use device storage and are removed when you clear app data or uninstall the app.
 6. In the staging area, tap × on a thumbnail and confirm to remove one copy. To remove all copies, tap **一键清空**, check the count and confirm with **清空暂存区**. Both actions keep the originals, the current preview and the applied wallpaper intact.
-7. On the main screen, **清空** clears only the current preview. Staged images remain available.
+7. The preview and crop tools stay hidden when nothing is selected. On the main screen, **清空** clears only the current preview and brings back the gallery name. In dual wallpaper mode, clearing the light or dark preview preserves the other one. Staged images remain available.
 
 #### Shizuku / No Root
 

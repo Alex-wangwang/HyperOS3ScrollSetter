@@ -11,6 +11,12 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
+    <!-- 仅改变效果类型的选中配色，保留 Material 的未选描边、禁用态和动态取色。 -->
+    <style name="ThemeOverlay.App.EffectChips" parent="">
+        <item name="colorSecondaryContainer">?attr/colorPrimary</item>
+        <item name="colorOnSecondaryContainer">?attr/colorOnPrimary</item>
+    </style>
+
     <!-- 输入框统一样式：52dp 高度配 26dp 四角圆角＝左右半圆，与按钮胶囊外形一致 -->
     <style name="Widget.App.TextInputLayout.Pill"
         parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">

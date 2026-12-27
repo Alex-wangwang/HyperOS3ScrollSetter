@@ -24,6 +24,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -35,17 +36,16 @@ import java.util.UUID
 
 /**
  * 壁纸来源 + 裁剪预览 + 分模式写入域（自 MainActivity 拆出）：
- * 单一「选择壁纸」按钮（激活=图片/视频组合选择器，免root=仅图片）、
- * 视频模式（画幅自适应的静音循环预览、隐藏裁剪与模式行）、应用壁纸卡
+ * 当前预览与图库入口联动、视频模式（画幅自适应的静音循环预览、隐藏裁剪与模式行）、应用壁纸卡
  * （未选择时隐藏，选择后按类型出内容）、裁剪视图与比例 chips、
  * 浅/深模式与桌面/锁屏范围两组圆形单选、模块模式写入分发与结果接收。
- * 选片动作经 [launchPicker]（是否允许视频）交宿主 Activity 执行；
+ * 当前槽有无预览由 [onPreviewChanged] 通知图库入口；
  * 模块激活状态由 [moduleActivation] 注入。
  */
 class ModeWallpaperController(
     private val activity: AppCompatActivity,
     private val moduleActivation: () -> ModuleActivation,
-    private val launchPicker: (Boolean) -> Unit
+    private val onPreviewChanged: (Boolean) -> Unit
 ) {
     private data class ImageSubmission(val id: String, val directory: File, val deadline: Long)
 
@@ -88,11 +88,11 @@ class ModeWallpaperController(
     private val ACTION_APPLY_RESULT = "com.blizzard225.wallpapersetter.ACTION_APPLY_RESULT"
 
     val cropImageView: CropImageView = activity.findViewById(R.id.cropImageView)
-    private val btnPick: MaterialButton = activity.findViewById(R.id.btnPick)
+    private val btnGallery: MaterialButton = activity.findViewById(R.id.btnGallery)
+    private val galleryHint: TextView = activity.findViewById(R.id.galleryHint)
     private val applyCard: View = activity.findViewById(R.id.applyCard)
     private val cropOptionsCard: View = activity.findViewById(R.id.cropOptionsCard)
-    private val previewPlaceholder: View = activity.findViewById(R.id.previewPlaceholder)
-    private val tvPreviewHint: TextView = activity.findViewById(R.id.tvPreviewHint)
+    private val previewCard: View = activity.findViewById(R.id.previewCard)
     private val videoPreview: VideoPreviewView = activity.findViewById(R.id.videoPreview)
     private val tvVideoHint: View = activity.findViewById(R.id.tvVideoHint)
     private val chipGroupRatio: ChipGroup = activity.findViewById(R.id.chipGroupRatio)
@@ -129,7 +129,7 @@ class ModeWallpaperController(
         }
     }
 
-    /** 接收器注册 + 选择壁纸按钮 + 视频预览面 + 比例 chips + 应用按钮联动 + 模式单选 UI */
+    /** 接收器注册 + 清空预览 + 视频预览面 + 比例 chips + 应用按钮联动 + 模式单选 UI */
     fun setup() {
         val antiDarkenPrefs = activity.getSharedPreferences(ANTI_DARKEN_PREFS, Context.MODE_PRIVATE)
         antiDarkenSwitch.isChecked = antiDarkenPrefs.getBoolean(ANTI_DARKEN_ENABLED, true)
@@ -142,10 +142,6 @@ class ModeWallpaperController(
 
         val resultFilter = IntentFilter(ACTION_APPLY_RESULT)
         activity.registerReceiver(applyResultReceiver, resultFilter, Context.RECEIVER_EXPORTED)
-
-        // 系统文件选择器：激活=图片/视频组合选择器；免root=仅图片（视频直写受
-        // SELinux 限制实测不可用，见 MiuiWallpaperServiceClient）
-        btnPick.setOnClickListener { launchPicker(isActive()) }
 
         // 需求1「清空」：只清当前勾选槽（视频=清视频；图片=清当前浅/深槽）
         btnClearImage.setOnClickListener { clearCurrentSlot() }
@@ -177,13 +173,12 @@ class ModeWallpaperController(
 
         setupWallpaperCountUi()
         setupModeUi()
-        updatePickButton()
-        updateVideoModeUi()
+        updatePreviewUi()
     }
 
     /** 后台读图时保持选定的浅色/深色位置，避免结果落到另一个位置。 */
     fun setSelectionEnabled(enabled: Boolean) {
-        btnPick.isEnabled = enabled
+        btnGallery.isEnabled = enabled
         btnClearImage.isEnabled = enabled
         rgWallpaperCount.children.forEach { it.isEnabled = enabled }
         rgMode.children.forEach { it.isEnabled = enabled }
@@ -209,12 +204,7 @@ class ModeWallpaperController(
         val firstPick = lightBitmap == null && darkBitmap == null && !isVideoMode
         captureCropRect()
         clearVideoState()
-        if (activeModeIsDark() == true) darkBitmap = bitmap else lightBitmap = bitmap
         cropImageView.setAspectRatio(null)
-        cropImageView.reset()
-        previewPlaceholder.visibility = View.GONE
-        cropOptionsCard.visibility = View.VISIBLE
-        applyCard.visibility = View.VISIBLE
 
         findViewById<Chip>(R.id.chipFree).isChecked = true
         customRatioLayout.visibility = View.GONE
@@ -230,8 +220,9 @@ class ModeWallpaperController(
             rgWallpaperCount.check(R.id.rbWallpaperSingle)
             suppressCountCallback = false
         }
-        displayModeImage()
-        updateVideoModeUi()
+        // 清空最后一张深色图后也会恢复单壁纸，须在确定模式后再写入对应位置。
+        if (activeModeIsDark() == true) darkBitmap = bitmap else lightBitmap = bitmap
+        updatePreviewUi()
         updateModeUiVisibility()
         onSelectionChanged?.invoke()
     }
@@ -240,14 +231,8 @@ class ModeWallpaperController(
     fun onVideoPicked(uri: Uri) {
         clearImageState()
         videoUri = uri
-        cropImageView.visibility = View.GONE
-        previewPlaceholder.visibility = View.GONE
-        cropOptionsCard.visibility = View.GONE
-        videoPreview.visibility = View.VISIBLE
-        applyCard.visibility = View.VISIBLE
+        updatePreviewUi()
         videoPreview.surfaceTexture?.let { attachPlayer(uri, Surface(it)) }
-        updatePickButton()
-        updateVideoModeUi()
         // rgMode/rgWallpaperCount（视频模式隐藏）与按钮态一并在此收敛计算
         updateModeUiVisibility()
         onSelectionChanged?.invoke()
@@ -315,6 +300,7 @@ class ModeWallpaperController(
     }
 
     fun updateModeUiVisibility() {
+        galleryHint.setText(if (isActive()) R.string.gallery_long_press_video else R.string.gallery_long_press)
         antiDarkenRow.visibility =
             if (moduleActivation() == ModuleActivation.INACTIVE && !isVideoMode) View.VISIBLE
             else View.GONE
@@ -348,31 +334,6 @@ class ModeWallpaperController(
                 suppressModeCallback = false
             }
             updateModeUiVisibility()
-        }
-    }
-
-    /** 选择壁纸按钮文案（单一动态按钮）：未选=选择壁纸；已选=重新选择；深色空槽=选择图片。
-     *  需求1：选中任一内容后「清空」与「重新选择」同行出现（清空只清当前勾选槽） */
-    private fun updatePickButton() {
-        btnPick.text = when {
-            isVideoMode -> "重新选择"
-            activeModeIsDark() == true && darkBitmap == null -> "选择图片"
-            currentSlotBitmap() != null -> "重新选择"
-            else -> "选择壁纸"
-        }
-        btnClearImage.visibility =
-            if (isVideoMode || currentSlotBitmap() != null) View.VISIBLE else View.GONE
-    }
-
-    /** 视频模式的应用卡精简（§7.2）：只留两个设置按钮 + 提示行，范围单选一并隐藏。
-     *  rgMode/rgWallpaperCount 的显隐统一由 updateModeUiVisibility 计算
-     *  （active = 激活且非视频），此处不再交叉写，避免两方法各自维护同一组控件 */
-    private fun updateVideoModeUi() {
-        val video = isVideoMode
-        tvVideoHint.visibility = if (video) View.VISIBLE else View.GONE
-        rgApplyScope.visibility = if (video) View.GONE else View.VISIBLE
-        if (video) {
-            cropOptionsCard.visibility = View.GONE
         }
     }
 
@@ -430,9 +391,6 @@ class ModeWallpaperController(
         }
     }
 
-    private fun currentSlotBitmap(): Bitmap? =
-        if (activeModeIsDark() == true) darkBitmap else lightBitmap
-
     /** 当前模式自己的裁剪框（0..1 比例，跨切换持久，不因换图清除） */
     private fun modeCropF(dark: Boolean): RectF? = if (dark) darkCropF else lightCropF
 
@@ -467,41 +425,43 @@ class ModeWallpaperController(
         }
     }
 
-    /**
-     * 预览框跟随激活模式：该模式有缓存图则显示，并恢复该模式自己的裁剪框
-     * （0..1 比例，由 onDraw 在 imageRect 就绪时应用，同分辨率双图切换坐标不变）；
-     * 无缓存图则清空预览（缓存不清）。
-     */
-    private fun displayModeImage() {
-        val mode = activeModeIsDark()
+    /** 仅在切换内容或浅深模式时更新，避免状态刷新重置正在调整的裁剪框。 */
+    private fun updatePreviewUi() {
+        val video = isVideoMode
+        val mode = if (video) null else activeModeIsDark()
         lastActiveMode = mode
         displayedInDualMode = wallpaperDualSelected()
         capturedCropEditVersion = cropImageView.cropEditVersion
         val target = when (mode) {
             true -> darkBitmap
             false -> lightBitmap
-            null -> return
+            null -> null
         }
-        // 空态：隐藏裁剪视图本体、显示占位提示；「裁剪比例」卡保持常显
-        if (target == null) {
-            cropImageView.visibility = View.GONE
-            previewPlaceholder.visibility = View.VISIBLE
-            tvPreviewHint.text = if (mode == true) "尚未选择深色图片" else "尚未选择图片"
-            updatePickButton()
-            return
+        val hasPreview = video || target != null
+        previewCard.isVisible = hasPreview
+        videoPreview.isVisible = video
+        cropImageView.isVisible = target != null
+        cropOptionsCard.isVisible = target != null
+        btnClearImage.isVisible = hasPreview
+        onPreviewChanged(hasPreview)
+
+        // 另一侧有图时保留应用卡，用户仍可切回那一侧。
+        applyCard.isVisible = video || lightBitmap != null || darkBitmap != null
+        tvVideoHint.isVisible = video
+        rgApplyScope.isVisible = !video
+
+        if (target != null) {
+            cropImageView.setImageBitmap(target)
+            cropImageView.reset()
+            cropImageView.setCropRectFractions(modeCropF(mode == true))
+        } else {
+            cropImageView.setImageDrawable(null)
         }
-        cropImageView.visibility = View.VISIBLE
-        previewPlaceholder.visibility = View.GONE
-        cropImageView.setImageBitmap(target)
-        cropImageView.reset()
-        cropImageView.setCropRectFractions(modeCropF(mode == true))
-        cropOptionsCard.visibility = View.VISIBLE
-        updatePickButton()
     }
 
     private fun onModeChanged() {
         captureCropRect()
-        displayModeImage()
+        updatePreviewUi()
         updateApplyButtons()
     }
 
@@ -684,10 +644,6 @@ class ModeWallpaperController(
         darkBitmap = null
         lightCropF = null
         darkCropF = null
-        lastActiveMode = null
-        cropImageView.visibility = View.GONE
-        cropOptionsCard.visibility = View.GONE
-        previewPlaceholder.visibility = View.GONE
     }
 
     /** 清空视频分支全部状态（切向图片时/重选） */
@@ -700,42 +656,20 @@ class ModeWallpaperController(
     private fun clearCurrentSlot() {
         if (isVideoMode) {
             clearVideoState()
-            videoPreview.visibility = View.GONE
-            cropImageView.visibility = View.GONE
-            cropOptionsCard.visibility = View.GONE
-            previewPlaceholder.visibility = View.VISIBLE
-            tvPreviewHint.text = "尚未选择图片"
-            applyCard.visibility = View.GONE
-            updatePickButton()
-            updateVideoModeUi()
-            updateModeUiVisibility()
-            onSelectionChanged?.invoke()
-            return
-        }
-        if (activeModeIsDark() == true) {
+        } else if (activeModeIsDark() == true) {
             darkBitmap = null
             darkCropF = null
         } else {
             lightBitmap = null
             lightCropF = null
         }
-        if (lightBitmap == null && darkBitmap == null) {
-            lastActiveMode = null
-            cropImageView.visibility = View.GONE
-            cropOptionsCard.visibility = View.GONE
-            previewPlaceholder.visibility = View.VISIBLE
-            tvPreviewHint.text = "尚未选择图片"
-            applyCard.visibility = View.GONE
-        } else {
-            displayModeImage()
-        }
-        updatePickButton()
-        updateApplyButtons()
+        updatePreviewUi()
+        updateModeUiVisibility()
         onSelectionChanged?.invoke()
     }
 
     private fun attachPlayer(uri: Uri, surface: Surface) {
-        stopVideoPlayback(keepView = true)
+        stopVideoPlayback()
         try {
             val player = MediaPlayer()
             player.setDataSource(activity, uri)
@@ -757,14 +691,11 @@ class ModeWallpaperController(
         }
     }
 
-    private fun stopVideoPlayback(keepView: Boolean = false) {
+    private fun stopVideoPlayback() {
         try {
             videoPlayer?.release()
         } catch (_: Exception) {
         }
         videoPlayer = null
-        if (!keepView) {
-            videoPreview.visibility = View.GONE
-        }
     }
 }
