@@ -67,4 +67,11 @@
         android:paddingBottom="24dp"
         android:clipToPadding="false"
         android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/stagingPrivacy"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/staging_privacy_title" />
 </LinearLayout>

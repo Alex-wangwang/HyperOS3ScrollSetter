@@ -2,10 +2,14 @@ package com.blizzard225.wallpapersetter
 
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.app.Dialog
+import android.content.DialogInterface
 import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
@@ -31,9 +35,23 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
-class WallpaperStagingDialog : BottomSheetDialogFragment(R.layout.dialog_wallpaper_staging) {
+class WallpaperStagingDialog : BottomSheetDialogFragment() {
     private val staging by lazy { ViewModelProvider(requireActivity())[WallpaperStagingViewModel::class.java] }
     private var confirmation: AlertDialog? = null
+    private var privacy: StagingPrivacyController? = null
+    private var thumbnails: ThumbnailAdapter? = null
+    private var activityWasSecure = false
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        activityWasSecure = requireActivity().window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        return super.onCreateDialog(savedInstanceState).apply {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        FrameLayout(requireContext())
 
     override fun onStart() {
         super.onStart()
@@ -44,16 +62,30 @@ class WallpaperStagingDialog : BottomSheetDialogFragment(R.layout.dialog_wallpap
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // Restored fragments pass the same gate. No grid or decoder exists before success.
+        privacy = StagingPrivacyController(this) { dismissAllowingStateLoss() }.also { controller ->
+            controller.open {
+                if (this.view !== view) return@open
+                val content = layoutInflater.inflate(R.layout.dialog_wallpaper_staging, view as ViewGroup, false)
+                view.addView(content)
+                bindContent(content)
+            }
+        }
+    }
+
+    private fun bindContent(view: View) {
         val title = view.findViewById<TextView>(R.id.stagingTitle)
         val empty = view.findViewById<View>(R.id.stagingEmpty)
         val hint = view.findViewById<TextView>(R.id.stagingHint)
         val clear = view.findViewById<View>(R.id.clearStaging)
         val grid = view.findViewById<RecyclerView>(R.id.stagingGrid)
         val adapter = ThumbnailAdapter()
+        thumbnails = adapter
         val columns = (resources.configuration.screenWidthDp / 120).coerceIn(2, 6)
         grid.layoutManager = GridLayoutManager(requireContext(), columns)
         grid.adapter = adapter
         view.findViewById<View>(R.id.closeStaging).setOnClickListener { dismiss() }
+        view.findViewById<View>(R.id.stagingPrivacy).setOnClickListener { privacy?.settings() }
         clear.setOnClickListener {
             val snapshot = staging.images.value
             if (snapshot.isNotEmpty()) confirmRemoval(snapshot, clearAll = true)
@@ -92,12 +124,36 @@ class WallpaperStagingDialog : BottomSheetDialogFragment(R.layout.dialog_wallpap
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(action) { _, _ -> staging.remove(snapshot) }
             .setOnDismissListener { confirmation = null }
-            .show()
+            .create().apply {
+                window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                show()
+            }
+    }
+
+    override fun onStop() {
+        // Hide immediately, including before any restored instance can render on resume.
+        view?.visibility = View.INVISIBLE
+        privacy?.close()
+        confirmation?.dismiss()
+        view?.findViewById<RecyclerView>(R.id.stagingGrid)?.adapter = null
+        thumbnails?.releaseThumbnails()
+        super.onStop()
+        dismissAllowingStateLoss()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        privacy?.close()
+        super.onDismiss(dialog)
     }
 
     override fun onDestroyView() {
         confirmation?.dismiss()
         confirmation = null
+        privacy?.close()
+        privacy = null
+        thumbnails?.releaseThumbnails()
+        thumbnails = null
+        if (!activityWasSecure) requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onDestroyView()
     }
 

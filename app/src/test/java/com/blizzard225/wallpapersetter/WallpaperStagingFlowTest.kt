@@ -76,6 +76,8 @@ class WallpaperStagingFlowTest {
     private val alternate = "test.alternate.gallery"
 
     init {
+        // Existing wallpaper flow tests exercise the explicitly unprotected preference.
+        StagingPrivacyStore(File(application.noBackupFilesDir, "staging_privacy")).skipSetup()
         application.getSharedPreferences("wallpaper_gallery", Context.MODE_PRIVATE).edit().clear().apply()
         installGallery(fossify, "Fossify Gallery")
     }
@@ -103,6 +105,7 @@ class WallpaperStagingFlowTest {
     }
 
     @After fun close() {
+        File(activity.noBackupFilesDir, "staging_privacy").listFiles()?.forEach { it.delete() }
         val vm = ViewModelProvider(activity)[WallpaperStagingViewModel::class.java]
         // Robolectric 的多个用例可能复用 AndroidViewModelFactory 持有的 Application。
         val application = vm.getApplication<Application>()
@@ -443,9 +446,26 @@ class WallpaperStagingFlowTest {
             clipData = clip
         }
         shadowOf(activity).receiveResult(galleryRequest(), Activity.RESULT_OK, result)
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
         assertEquals(2, sheet.findViewById<RecyclerView>(R.id.stagingGrid).adapter!!.itemCount)
+        assertNull(preview.drawable)
+    }
+
+    @Test fun protectedMultipleImportCannotExposeGridBeforeVerification() {
+        val privacy = StagingPrivacyStore(File(activity.noBackupFilesDir, "staging_privacy"))
+        privacy.setPin("135790".toCharArray())
+        val clip = ClipData.newRawUri("first", image("protected-a", Color.RED))
+        clip.addItem(ClipData.Item(image("protected-b", Color.GREEN)))
+        pick(Intent().apply { clipData = clip })
+        awaitResult { (ShadowDialog.getLatestDialog() as? AlertDialog)?.findViewById<android.widget.EditText>(R.id.stagingPin) != null }
+        val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
+        assertNull(sheet.findViewById<View>(R.id.stagingGrid))
+        assertNull(preview.drawable)
+        val unlock = ShadowDialog.getLatestDialog() as AlertDialog
+        unlock.findViewById<android.widget.EditText>(R.id.stagingPin)!!.setText("135790")
+        unlock.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        awaitResult { sheet.findViewById<RecyclerView>(R.id.stagingGrid)?.adapter?.itemCount == 2 }
         assertNull(preview.drawable)
     }
 
@@ -822,7 +842,7 @@ class WallpaperStagingFlowTest {
             awaitResult { button.text.toString() == screen.getString(R.string.staging_count, 1) }
             assertNoPreview(screen)
             button.performClick()
-            awaitResult { screen.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+            awaitResult { screen.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
             val sheet = screen.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
             val grid = sheet.findViewById<RecyclerView>(R.id.stagingGrid)
             awaitResult { grid.childCount == 1 }
@@ -844,7 +864,7 @@ class WallpaperStagingFlowTest {
         val clip = ClipData.newRawUri("first", image("first", Color.RED))
         clip.addItem(ClipData.Item(image("second", Color.GREEN)))
         pick(Intent().apply { clipData = clip })
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
         val grid = sheet.findViewById<RecyclerView>(R.id.stagingGrid)
         assertEquals(2, grid.adapter!!.itemCount)
@@ -868,7 +888,7 @@ class WallpaperStagingFlowTest {
         clip.addItem(ClipData.Item(broken))
         gallery.performLongClick()
         pickFromSystem(defaultsDialog(), Intent().setData(good).apply { clipData = clip })
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         assertEquals(activity.getString(R.string.staging_count, 1), open.text.toString())
         assertNull(preview.drawable)
     }
@@ -885,7 +905,7 @@ class WallpaperStagingFlowTest {
         val before = preview.drawable
         val clip = ClipData.newRawUri("first", first).apply { addItem(ClipData.Item(second)) }
         pick(Intent().apply { clipData = clip })
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
         val grid = sheet.findViewById<RecyclerView>(R.id.stagingGrid)
         val clear = sheet.findViewById<Button>(R.id.clearStaging)
@@ -920,7 +940,7 @@ class WallpaperStagingFlowTest {
     @Test @Config(qualifiers = "land")
     fun emptyStagingAreaHidesClearAllAndClosingKeepsPickersUsable() {
         open.performClick()
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
         assertEquals(View.GONE, sheet.findViewById<View>(R.id.clearStaging).visibility)
         sheet.findViewById<View>(R.id.closeStaging).performClick()
@@ -934,7 +954,7 @@ class WallpaperStagingFlowTest {
         val source = File(activity.cacheDir, "original.png")
         val before = source.readBytes()
         open.performClick()
-        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view != null }
+        awaitResult { activity.supportFragmentManager.findFragmentByTag("staging")?.view?.findViewById<View>(R.id.stagingGrid) != null }
         val sheet = activity.supportFragmentManager.findFragmentByTag("staging")!!.requireView()
         val grid = sheet.findViewById<RecyclerView>(R.id.stagingGrid)
         awaitResult { grid.childCount > 0 }

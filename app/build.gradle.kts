@@ -23,8 +23,8 @@ android {
         applicationId = "com.blizzard225.wallpapersetter"
         minSdk = 35
         targetSdk = 37
-        versionCode = 11004
-        versionName = "1.10.1"
+        versionCode = 11008
+        versionName = "1.10.2"
     }
 
     buildTypes {

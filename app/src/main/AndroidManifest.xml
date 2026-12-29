@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- 壁纸服务直调和可处理选图请求的应用。只读取用户选中的文件。 -->
     <queries>

@@ -7,9 +7,11 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.toColorInt
+import androidx.annotation.AttrRes
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as MaterialR
 import rikka.shizuku.Shizuku
 
 enum class ModuleActivation { DETECTING, INACTIVE, ACTIVE }
@@ -142,7 +144,7 @@ class ShizukuModuleController(
             if (now < graceDeadline) ModuleActivation.DETECTING else ModuleActivation.INACTIVE
         }
         if (statusPending) {
-            moduleStatusCard.setCardBackgroundColor("#C4C4C4".toColorInt())
+            applyStatusColors(MaterialR.attr.colorSurfaceVariant, MaterialR.attr.colorOnSurfaceVariant)
             moduleStatusIcon.text = "…"
             moduleStatusText.setText(R.string.module_status_detecting)
             if (previous != activation) onStatusApplied()
@@ -196,21 +198,28 @@ class ShizukuModuleController(
     private fun updateModuleStatusCard() {
         when {
             moduleActive -> {
-                moduleStatusCard.setCardBackgroundColor("#31D362".toColorInt())
+                applyStatusColors(MaterialR.attr.colorPrimaryContainer, MaterialR.attr.colorOnPrimaryContainer)
                 moduleStatusIcon.text = "✓"
                 moduleStatusText.setText(R.string.module_status_active)
             }
             shizukuPermissionGranted -> {
-                moduleStatusCard.setCardBackgroundColor("#FF9A2F".toColorInt())
+                applyStatusColors(MaterialR.attr.colorSecondaryContainer, MaterialR.attr.colorOnSecondaryContainer)
                 moduleStatusIcon.text = "○"
                 moduleStatusText.setText(R.string.module_status_shizuku)
             }
             else -> {
-                moduleStatusCard.setCardBackgroundColor("#FF0000".toColorInt())
+                applyStatusColors(MaterialR.attr.colorErrorContainer, MaterialR.attr.colorOnErrorContainer)
                 moduleStatusIcon.text = "✕"
                 moduleStatusText.setText(R.string.module_status_inactive)
             }
         }
+    }
+
+    private fun applyStatusColors(@AttrRes background: Int, @AttrRes foreground: Int) {
+        moduleStatusCard.setCardBackgroundColor(MaterialColors.getColor(moduleStatusCard, background))
+        val contentColor = MaterialColors.getColor(moduleStatusCard, foreground)
+        moduleStatusIcon.setTextColor(contentColor)
+        moduleStatusText.setTextColor(contentColor)
     }
 
     private fun isShizukuAvailable(): Boolean {

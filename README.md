@@ -16,6 +16,8 @@
 
 **[下载个人 fork 最新正式版](https://github.com/Alex-wangwang/HyperOS3ScrollSetter/releases/latest)**　此版本基于 [BlizzardAn225 的原项目](https://github.com/BlizzardAn225/HyperOS3ScrollSetter)，由 Alex-wangwang 独立签名发布。请在发布页下载以 `_release.apk` 结尾的安装包。
 
+当前正式版 **v1.10.2**：新增暂存区隐私保护与默认解锁方式设置，顶部状态卡统一使用应用主题配色。
+
 **升级与暂存图片**　同一签名的新版本可以覆盖安装。上游版、本地 Debug 版和本 fork 的 Release 版使用相同包名，签名可能不同。若系统提示签名冲突，请保留已安装的版本，先确认原图仍在或已另行备份。卸载或清除数据会删除全部暂存副本。
 
 ### 功能
@@ -35,7 +37,8 @@
 - 单壁纸 / 双壁纸两种设置方式，支持「同时设置桌面+锁屏」一键合并写入（仅Root）
 - 修复全屏息屏显示切换时壁纸跳回主屏幕位置（仅Root，作用域需勾选“系统界面”）
 - 主题商店设置壁纸同样保持随屏滚动
-- 显示当前实际工作状态（宿主系统版本 / 效果档位）
+- 显示当前实际工作状态（宿主系统版本 / 效果档位）；顶部状态卡随应用主题、系统动态取色和深浅色模式调整，文字与图标区分 LSPosed、Shizuku 和未激活
+- 暂存区可使用 6 位密码及系统强生物识别保护，可选择指纹 / 生物识别优先或密码优先
 
 ### 使用方法
 
@@ -50,6 +53,18 @@
 5. 以后可点「暂存区」再次使用。相同内容只保留一份，重启应用后仍可使用。副本会占用本机空间，清除应用数据或卸载会移除全部副本。
 6. 在暂存区点缩略图右上角的 × 并确认可移除一张。要移除全部，点「一键清空」，核对张数后点「清空暂存区」。两种操作都只删除暂存副本，保留原图、当前预览和已设置的壁纸。
 7. 未选壁纸时，预览区和裁剪工具会收起。主界面的「清空」只清除当前预览，第一行恢复为图库名称。双壁纸模式下，清空一边会保留另一边的预览。暂存区中的图片也会保留。
+
+#### 暂存区隐私保护
+
+首次打开暂存区，可设置并再次确认 6 位数字密码，也可「暂时跳过」，以后从暂存区底部的「暂存区隐私」开启。设置密码后，可再选择开启系统指纹或其他强生物识别；只有通过一次系统验证才会启用。设备没有可用的强生物识别时，仍可使用密码。
+
+开启生物识别后，默认在进入暂存区时直接调起系统指纹 / 生物识别，不先显示密码框。已开启生物识别的旧版设置升级后也采用此行为。可在「暂存区隐私 → 默认解锁方式」选择「指纹 / 生物识别优先」或「密码优先」，保存后下次打开生效，重开应用后仍保留。生物识别不可用、取消或返回错误时，直接回到密码输入；密码框中仍可手动切换生物识别。
+
+手动打开和多选图片后自动打开暂存区都需要验证；验证成功前不会创建缩略图网格。每次重新打开都需验证，退到后台会关闭暂存区，旋转屏幕等界面重建后也会重新验证。暂存区、验证及管理弹窗禁止系统截图和录屏捕获。连续输错 5 次密码需等待 30 秒，重开应用不会重置等待。
+
+在「暂存区隐私」可更换密码、管理生物识别或关闭保护，这些修改需要重新验证。忘记密码时，可用已启用的生物识别解锁后更换；没有可用的验证方式时无法访问暂存区，没有免验证重置入口。请记住密码。关闭保护不会删除任何图片。
+
+隐私设置与随机盐、密码派生校验值只保存在不参与备份的应用私有目录，不保存明文密码。**这是暂存区入口保护，图片副本并未加密；主界面已选预览、原图和已设置的壁纸不在保护范围内。**本功能自 v1.10.2 起提供，不需要图库全量读取权限，Root 和 Shizuku 的壁纸设置方式不变。
 
 #### Shizuku / 免 Root
 
@@ -119,6 +134,8 @@ HyperOS 3 removed scrolling wallpapers from the official wallpaper-setting UI an
 
 Alex-wangwang signs and publishes these builds independently of [BlizzardAn225’s original project](https://github.com/BlizzardAn225/HyperOS3ScrollSetter). Download the file ending in `_release.apk` from the release page.
 
+The current stable release is **v1.10.2**, adding staging privacy protection, a default unlock method preference and theme colors for the top status card.
+
 **Updates and staged images**
 
 You can install a newer build over an existing one with the same signature. Upstream builds, local debug builds and this fork’s release builds share a package name but may use different signing keys. If Android reports a signature conflict, keep the installed app and check that you still have the original images or a separate backup. Uninstalling or clearing app data deletes all staged copies.
@@ -140,7 +157,8 @@ You can install a newer build over an existing one with the same signature. Upst
 - Single / Dual wallpaper modes, with one-tap merged writing for "home + lock screen" (Root only)
 - Fix wallpapers jumping back to the home-screen position during full-screen AOD transitions (Root only; scope must include "System UI")
 - Wallpapers set from the theme store also keep scrolling
-- Show the actual working state (host system version / effect mode)
+- Show the actual working state (host system version / effect mode); the top status card adapts to the app theme, system dynamic colors and light/dark mode, with text and icons distinguishing LSPosed, Shizuku and inactive states
+- Protect the staging area with a six-digit PIN and system strong biometrics, with a choice of biometric-first or PIN-first entry
 
 ### Usage
 
@@ -155,6 +173,18 @@ You can install a newer build over an existing one with the same signature. Upst
 5. Reopen **暂存区** to reuse images across app restarts. Identical files share a single copy. Copies use device storage and are removed when you clear app data or uninstall the app.
 6. In the staging area, tap × on a thumbnail and confirm to remove one copy. To remove all copies, tap **一键清空**, check the count and confirm with **清空暂存区**. Both actions keep the originals, the current preview and the applied wallpaper intact.
 7. The preview and crop tools stay hidden when nothing is selected. On the main screen, **清空** clears only the current preview and brings back the gallery name. In dual wallpaper mode, clearing the light or dark preview preserves the other one. Staged images remain available.
+
+#### Staging privacy protection
+
+The first time you open the staging area, you can enter and confirm a six-digit PIN or choose **暂时跳过** (Skip for now). Enable it later using **暂存区隐私** (Staging privacy) at the bottom of the staging area. After setting a PIN, you can optionally enable the system fingerprint sensor or another strong biometric. Enabling it requires a successful system verification. The PIN remains available when strong biometrics are unavailable.
+
+After biometrics are enabled, opening the staging area starts system biometric verification directly, without showing the PIN dialog first. Existing biometric-enabled settings adopt this behavior on upgrade. Under **暂存区隐私 → 默认解锁方式** (Staging privacy → Default unlock method), choose biometric first or PIN first. The saved choice applies on the next entry and survives app restarts. If biometrics are unavailable, cancelled or return an error, the PIN dialog opens directly. You can still start biometric verification manually from the PIN dialog.
+
+Both manual entry and automatic entry after importing multiple images require verification. The thumbnail grid is created only after verification succeeds. Each reopening requires verification; moving the app to the background closes the staging area, and activity recreation, including rotation, requires verification again. The staging area and its verification and management dialogs block system screenshots and screen recording. Five incorrect PIN attempts trigger a 30-second delay that survives app restarts.
+
+Use Staging privacy to change the PIN, manage biometrics or disable protection. These changes require verification again. If you forget the PIN, you can use previously enabled biometrics to unlock and change it. Without an available verification method, the staging area cannot be opened; there is no reset that skips verification. Remember your PIN. Disabling protection does not delete images.
+
+Privacy preferences, a random salt and the derived PIN verifier are stored only in private app storage excluded from backups. The app does not store the PIN in plaintext. **This protects entry to the staging area; it does not encrypt image copies or hide the current main-screen preview, original images or applied wallpapers.** Available since v1.10.2, this feature does not require full-library media access, and the Root and Shizuku wallpaper workflows remain the same.
 
 #### Shizuku / No Root
 
